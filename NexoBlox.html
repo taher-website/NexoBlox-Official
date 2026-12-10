@@ -1,0 +1,212 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>NexoBlox</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,400;0,600;0,800;1,900&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet"><style>
+body[data-theme=malam]{color:#eaf3ff!important;background:linear-gradient(160deg,#0b1c46,#124a9c)!important}
+body[data-theme=malam] .g{background:#ffffff14;border-color:#ffffff40}body[data-theme=malam] .logo{color:#fff;text-shadow:0 3px 0 #1670e0}body[data-theme=malam] input,body[data-theme=malam] #drawer{background:#17346f;color:#fff}
+body[data-theme=langit]{background:linear-gradient(170deg,#5ec8ff,#e8fbff 60%,#9dc4ff)!important}
+.bulat{background:none;padding:0;width:70px;flex:none;font-size:11px;overflow:hidden;text-overflow:ellipsis}.bulat>*{width:62px;height:62px;border-radius:50%;margin:0 auto 4px;display:grid;place-items:center;font-size:22px}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{height:100dvh;overflow:hidden;font-family:Rubik,sans-serif;color:#0b2354;background:radial-gradient(90% 50% at 100% 0,#8fd8ff,transparent),radial-gradient(80% 55% at 0 75%,#6c9dff,transparent),#eef5ff}
+.s{position:fixed;inset:0;display:none;flex-direction:column;padding:16px;gap:14px;overflow:auto}.s.on{display:flex}
+.g{background:linear-gradient(145deg,#ffffffd0,#ffffff55 55%,#d5eaff88);backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);border:1px solid #fff;border-radius:22px;box-shadow:inset 0 1px 2px #fff,inset 0 -8px 18px #7bb6ff2e,0 10px 26px #1d56b822}
+.logo{font:italic 900 42px Rubik;letter-spacing:-2px;color:#0a45c9;text-shadow:0 3px 0 #9fdcff}
+button,input{font:600 15px Rubik;color:inherit;border:0;padding:13px 16px;border-radius:15px}
+input{background:#fff;width:100%}
+.b{background:linear-gradient(#3b9bff,#0d5be8);color:#fff;box-shadow:0 5px 0 #083d9f,inset 0 2px 0 #ffffff66}.b:active{transform:translateY(4px);box-shadow:0 1px 0 #083d9f}
+.row{display:flex;align-items:center;gap:10px}.sp{flex:1}
+.pf{width:52px;height:52px;border-radius:50%;background:#cfe6ff;object-fit:cover;border:3px solid #fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{padding:8px;text-align:left}.art{height:110px;border-radius:15px;display:grid;place-items:center;font-size:46px;margin-bottom:8px}
+nav{position:fixed;left:12px;right:12px;bottom:12px;display:flex;padding:6px;z-index:3}nav button{flex:1;background:none;padding:10px 2px;font-size:12px}nav .on{background:#0d5be8;color:#fff}
+#home{padding-bottom:90px}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+#stage{height:52dvh;flex:none;overflow:hidden}
+#game{padding:0}#game #cv{position:absolute;inset:0}
+.hud{position:absolute;padding:10px 14px;z-index:2}
+#joy{position:absolute;left:24px;bottom:34px;width:120px;height:120px;border-radius:50%;touch-action:none}
+#knob{position:absolute;left:36px;top:36px;width:46px;height:46px;border-radius:50%;background:#0d5be8}
+#jump{position:absolute;right:28px;bottom:54px;width:82px;height:82px;border-radius:50%}
+#drawer{position:fixed;inset:0 25% 0 0;z-index:5;padding:20px;display:none;flex-direction:column;gap:10px;border-radius:0 28px 28px 0}
+#bar{width:200px;height:10px;border-radius:9px;background:#fff;overflow:hidden}#bar i{display:block;height:100%;background:#0d5be8;animation:l 1.8s forwards}@keyframes l{from{width:0}to{width:100%}}
+</style></head><body>
+<section class="s on" id="load" style="align-items:center;justify-content:center"><div class="logo">NexoBlox</div><div id="bar"><i></i></div></section>
+<section class="s" id="login" style="justify-content:flex-end"><div class="sp row" style="justify-content:center"><div class="logo" style="font-size:54px">NexoBlox</div></div>
+<div class="g" style="padding:16px;display:grid;gap:14px"><button class="b" id="reg">Buat akun</button><button id="in">Log in</button></div></section>
+<section class="s" id="form" style="justify-content:center"><h2 id="ft"></h2><input id="nama" placeholder="Nama (tampil di beranda)" maxlength="20"><input id="un" placeholder="Username (untuk dicari teman)" maxlength="16" autocapitalize="none"><input id="pw" type="password" placeholder="Password (minimal 6)"><button class="b" id="ok"></button><button id="back">Kembali</button></section>
+<section class="s" id="home">
+<div class="row"><button class="g" id="menu"><i class="fa-solid fa-bars"></i></button><div class="logo" style="font-size:25px">NexoBlox</div><span class="sp"></span><b class="g" style="padding:10px 14px"><i class="fa-solid fa-coins"></i> <span id="coin">0</span></b></div>
+<div id="page" style="display:grid;gap:14px"></div></section>
+<section class="s" id="game"><div class="hud g" style="left:12px;top:12px"><button id="out">Keluar</button></div><div class="hud g row" style="right:12px;top:12px"><img class="pf me"><div><b class="nm"></b><div id="score"></div></div></div><div id="joy" class="g"><div id="knob"></div></div><button id="jump" class="b">Lompat</button></section>
+<nav class="g" id="nav"><button data-t="beranda"><i class="fa-solid fa-house"></i><br>Beranda</button><button data-t="teratas"><i class="fa-solid fa-trophy"></i><br>Teratas</button><button data-t="avatar"><i class="fa-solid fa-user"></i><br>Avatar</button><button data-t="chat"><i class="fa-solid fa-comment"></i><br>Chat</button></nav>
+<div id="drawer" class="g"><button data-t="panduan"><i class="fa-solid fa-book"></i> Panduan</button><button data-t="atur"><i class="fa-solid fa-gear"></i> Pengaturan</button><span class="sp"></span><button id="logout">Keluar akun</button><button class="b" id="close">Tutup</button></div>
+<canvas id="cv" style="display:none"></canvas>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updatePassword,reauthenticateWithCredential,EmailAuthProvider,deleteUser} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getDatabase,ref,get,set,update,onValue} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+const $=s=>document.querySelector(s),all=s=>document.querySelectorAll(s);
+function makeAvatar(scene){
+const avatar=new THREE.Group();scene.add(avatar);
+const mat=(color,rough=.75)=>new THREE.MeshStandardMaterial({color,roughness:rough});
+const skin=mat(0xf0bd91),shirt=mat(0x2878df),pants=mat(0x202b43),shoe=mat(0x10131b),white=mat(0xffffff),black=mat(0x17202d);
+function block(parent,w,h,d,material,x,y,z){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+ m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
+}
+// Classic Roblox-style avatar: separate rounded rectangular body parts.
+function roundedBlock(parent,w,h,d,radius,material,x,y,z){
+ const geo=new RoundedBoxGeometry(w,h,d,4,radius);
+ const m=new THREE.Mesh(geo,material);
+ m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
+}
+function faceDot(parent,x,y,z,rx,ry,rz,material){
+ const m=new THREE.Mesh(new THREE.SphereGeometry(1,20,16),material);
+ m.scale.set(rx,ry,rz);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;
+}
+function smileCurve(parent,points,radius,material){
+ const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));
+ const m=new THREE.Mesh(new THREE.TubeGeometry(curve,28,radius,8,false),material);
+ parent.add(m);return m;
+}
+
+// Wide, straight torso; no neck. Head rests directly on the shoulders.
+roundedBlock(avatar,1.02,1.02,.48,.055,shirt,0,1.48,0);
+
+// Roblox head: rounded rectangular/cylindrical shape, not spherical.
+roundedBlock(avatar,.70,.74,.66,.19,skin,0,2.38,0);
+
+// Classic simple Roblox face: two small black oval eyes and a curved smile.
+const faceBlack=new THREE.MeshBasicMaterial({color:0x171717});
+faceDot(avatar,-.125,2.43,-.337,.026,.055,.012,faceBlack);
+faceDot(avatar,.125,2.43,-.337,.026,.055,.012,faceBlack);
+smileCurve(avatar,[[-.11,2.22,-.329],[-.07,2.17,-.344],[0,2.15,-.352],[.07,2.17,-.344],[.11,2.22,-.329]],.014,faceBlack);
+
+// Broad, close-set block arms with clean, flat elbow separations.
+// No spherical joint caps, cuffs, raised seams, or protruding details.
+function makeArm(x){
+ const shoulder=new THREE.Group();
+ shoulder.position.set(x,1.91,0);
+ avatar.add(shoulder);
+
+ // Upper arm ends with a flat cut at the elbow.
+ roundedBlock(shoulder,.44,.465,.47,.012,skin,0,-.2325,0);
+
+ // Lower arm is a separate rigid block, with a narrow visible straight gap.
+ const forearm=new THREE.Group();
+ forearm.position.set(0,-.485,0);
+ // Tilt both forearms clearly forward (toward the face/camera, -Z).
+ // Positive X rotation makes the lower arm lean toward the avatar's front.
+ // Keep the left and right arms mirrored only in position, not twisted sideways.
+ forearm.rotation.z = 0;
+ forearm.rotation.x = 0.32;
+ shoulder.add(forearm);
+ roundedBlock(forearm,.44,.465,.47,.012,skin,0,-.2425,0);
+
+ shoulder.userData.forearm=forearm;
+ return shoulder;
+}
+const leftArm=makeArm(-.685),rightArm=makeArm(.685);
+
+// Two straight block legs with a subtle lower-leg seam, matching the reference rig.
+function makeLeg(x){
+ const pivot=new THREE.Group();pivot.position.set(x,.99,0);avatar.add(pivot);
+ roundedBlock(pivot,.46,1.06,.46,.045,pants,0,-.50,0);
+ roundedBlock(pivot,.46,.12,.465,.025,pants,0,-.82,-.002);
+ return pivot;
+}
+const leftLeg=makeLeg(-.245),rightLeg=makeLeg(.245);
+return {g:avatar,limbs:[leftArm,rightArm,leftLeg,rightLeg]};
+}
+const app=initializeApp({apiKey:"AIzaSyBp4P3nv9w1xYEH_9wNPxq2E-no292ugDM",authDomain:"server-taher.firebaseapp.com",databaseURL:"https://server-taher-default-rtdb.firebaseio.com",projectId:"server-taher",appId:"1:79596136495:web:93779c3b3983376253beda"});
+const auth=getAuth(app),db=getDatabase(app),N=p=>ref(db,'nexoblox/'+p),read=async p=>(await get(N(p))).val();
+let me=null,prof={},data={},reqs={},pals={},tab='',busy=false,make=false,stop=[];
+const U=()=>data,gagal=e=>alert('Gagal: '+(e.code||e.message)),save=()=>set(N('data/'+me.uid),data).catch(gagal);
+const cv=$('#cv'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xcfe8ff);
+const cam=new THREE.PerspectiveCamera(40,1,.1,200);
+scene.add(new THREE.HemisphereLight(0xffffff,0x7fa6e0,2));const sun=new THREE.DirectionalLight(0xffffff,2);sun.position.set(4,9,-5);sun.castShadow=true;scene.add(sun);
+const floor=new THREE.Mesh(new THREE.BoxGeometry(24,1,24),new THREE.MeshStandardMaterial({color:0x8fc4ff}));floor.position.y=-.5;floor.receiveShadow=true;scene.add(floor);
+const A=makeAvatar(scene);
+const coins=[...Array(10)].map(()=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.1,24),new THREE.MeshStandardMaterial({color:0xffc928}));c.rotation.x=Math.PI/2;scene.add(c);return c});
+const place=c=>{c.position.set(Math.random()*20-10,.6,Math.random()*20-10);c.visible=true};
+// foto profil dari avatar yang sama
+R.setSize(160,160,false);cam.position.set(0,2.4,-2.6);cam.lookAt(0,2.2,0);coins.forEach(c=>c.visible=false);R.render(scene,cam);const foto=cv.toDataURL();
+let mode='',score=0,time=0,vy=0,jx=0,jy=0,spin=0;
+function mount(el){el.prepend(cv);cv.style.display='block';const w=el.clientWidth,h=el.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+function show(id){all('.s').forEach(s=>s.classList.toggle('on',s.id==id));$('#nav').style.display=id=='home'?'flex':'none';$('#drawer').style.display='none'}
+const games=[['koin','Kumpul Koin','coins','#2f8cff,#8fe3ff'],['waktu','Kejar Waktu','stopwatch','#0b3fae,#35b6ff']];
+const esc=v=>String(v).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),ic=n=>`<i class="fa-solid fa-${n}"></i>`;
+const cards=()=>'<div class="grid">'+games.map(g=>`<button class="g card" data-g="${g[0]}"><div class="art" style="color:#fff;background:linear-gradient(150deg,${g[3]})">${ic(g[2])}</div>${g[1]}</button>`).join('')+'</div>';
+const profil=async ids=>Promise.all(ids.map(async id=>({id,...await read('users/'+id)})));
+const baris=(u,btn)=>`<div class="g row" style="padding:10px"><img class="pf" src="${foto}"><div><b>${esc(u.name)}</b><div>@${esc(u.username)}</div></div><span class="sp"></span>${btn}</div>`;
+async function circles(){const el=$('#teman');if(!el)return;const l=await profil(Object.keys(pals)),n=Object.keys(reqs).length;
+ el.innerHTML=`<button class="bulat" data-t="tambah"><div class="g">${ic('user-plus')}</div>Tambah teman${n?` (${n})`:''}</button>`+l.map(u=>`<div class="bulat"><img class="pf" src="${foto}">${esc(u.name)}</div>`).join('')}
+async function pending(){const el=$('#pending');if(!el)return;const l=await profil(Object.keys(reqs));
+ el.innerHTML=l.map(u=>baris(u,`<button class="b" data-ya="${u.id}">${ic('check')}</button><button data-no="${u.id}">${ic('xmark')}</button>`)).join('')||'<p>Belum ada permintaan.</p>'}
+async function cari(){try{const q=$('#q').value.trim().toLowerCase().replace('@',''),h=$('#hasil');if(!/^\w{3,16}$/.test(q))return h.textContent='Username 3–16 huruf, angka, atau _';
+ const id=await read('usernames/'+q);if(!id)return h.textContent='Username tidak ditemukan.';if(id==me.uid)return h.textContent='Itu username kamu sendiri.';
+ const [u]=await profil([id]);const sent=await read(`requests/${id}/${me.uid}`).catch(()=>null);
+ h.innerHTML=baris(u,pals[id]?'Sudah berteman':reqs[id]?'Cek permintaan tertunda':sent?'Terkirim':`<button class="b" data-add="${id}">Minta berteman</button>`)}catch(e){gagal(e)}}
+function go(t){
+ tab=t;show('home');mode='';all('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));
+ const p=$('#page');$('#coin').textContent=data.coin;A.walk=0;
+ if(t=='beranda'){p.innerHTML=`<div class="g row" style="padding:12px"><img class="pf me"><b class="nm"></b></div><div class="row" id="teman" style="overflow-x:auto;align-items:start"></div><input id="find" placeholder="Cari game"><h3>Direkomendasikan untukmu</h3>${cards()}`;circles();$('#find').oninput=e=>all('[data-g]').forEach(c=>c.hidden=!c.textContent.toLowerCase().includes(e.target.value.toLowerCase()))}
+ if(t=='tambah'){p.innerHTML=`<h3>Cari teman</h3><div class="row"><input id="q" placeholder="Username teman"><button class="b" id="cari">${ic('magnifying-glass')}</button></div><div id="hasil"></div><h3>Permintaan tertunda</h3><div id="pending" style="display:grid;gap:8px"></div>`;$('#cari').onclick=cari;pending()}
+ if(t=='teratas')p.innerHTML='<h3>Skor terbaikmu</h3>'+games.map(g=>`<div class="g row" style="padding:16px">${ic(g[2])} ${g[1]}<span class="sp"></span><b>${data.best[g[0]]||0}</b></div>`).join('');
+ if(t=='panduan')p.innerHTML='<h3>Panduan</h3>'+[['Akun','Username dipakai teman untuk mencarimu. Kamu tetap masuk sampai menekan Keluar akun.'],['Teman','Di Beranda, tekan Tambah teman, cari username, lalu Minta berteman. Terima atau tolak di Permintaan tertunda.'],['Bermain','Pilih game, gerakkan joystick, tekan Lompat, dan ambil koin. Kejar Waktu berdurasi 30 detik.'],['Menu bawah','Beranda, skor terbaik, avatar 3D, dan catatan.'],['Pengaturan','Ganti tema dan password.']].map(x=>`<div class="g" style="padding:14px"><b>${x[0]}</b><p>${x[1]}</p></div>`).join('')+'<p style="text-align:center">© 2026 TaherJs. NexoBlox.</p>';
+ if(t=='atur'){p.innerHTML='<h3>Tema</h3><div class="row">'+[['','Putih biru'],['langit','Langit'],['malam','Biru malam']].map(x=>`<button class="g" data-th="${x[0]}">${x[1]}</button>`).join('')+'</div><h3>Ubah password</h3><input type="password" id="lama" placeholder="Password lama"><input type="password" id="baru" placeholder="Password baru (minimal 6)"><button class="b" id="ganti">Simpan password</button>';
+  $('#ganti').onclick=async()=>{try{await reauthenticateWithCredential(me,EmailAuthProvider.credential(me.email,$('#lama').value));await updatePassword(me,$('#baru').value);alert('Password diubah');go('atur')}catch(e){gagal(e)}}}
+ if(t=='chat'){p.innerHTML='<h3>Catatan (chat teman belum ada)</h3><div id="msgs" style="display:grid;gap:8px"></div><div class="row"><input id="msg" placeholder="Tulis catatan"><button class="b" id="send">Simpan</button></div>';
+  const draw=()=>$('#msgs').innerHTML=data.chat.map(m=>`<div class="g" style="padding:12px">${esc(m)}</div>`).join('');draw();
+  $('#send').onclick=()=>{const v=$('#msg').value.trim();if(v){data.chat.push(v);$('#msg').value='';save();draw()}}}
+ if(t=='avatar'){p.innerHTML='<div id="stage" class="g"></div><button class="b" id="walk">Jalan / diam</button><p style="text-align:center">Geser untuk memutar avatar</p>';mount($('#stage'));mode='avatar';spin=0;A.g.position.set(0,0,0);coins.forEach(c=>c.visible=false);let x;cv.onpointerdown=e=>x=e.clientX;cv.onpointermove=e=>{if(mode=='avatar'&&e.buttons){spin+=(e.clientX-x)*.01;x=e.clientX}};$('#walk').onclick=()=>A.walk=!A.walk}
+ fill();
+}
+const fill=()=>{all('.nm').forEach(e=>e.textContent=prof.name);all('.me').forEach(e=>e.src=foto)};
+function play(g){show('game');mount($('#game'));mode=g;score=0;time=g=='waktu'?30:0;A.g.position.set(0,0,0);coins.forEach(place);hud()}
+const hud=()=>$('#score').textContent=`Skor ${score}`+(mode=='waktu'?`, sisa ${Math.ceil(time)} dtk`:'');
+async function enter(user){try{me=user;prof=await read('users/'+user.uid);if(!prof){await signOut(auth);return}
+ data={coin:0,best:{},chat:[],theme:'',...await read('data/'+user.uid)};document.body.dataset.theme=data.theme;
+ stop=[onValue(N('requests/'+me.uid),s=>{reqs=s.val()||{};circles();pending()},gagal),onValue(N('friends/'+me.uid),s=>{pals=s.val()||{};circles()},gagal)];go('beranda')}catch(e){show('login');gagal(e)}}
+onAuthStateChanged(auth,u=>{if(busy)return;if(u)enter(u);else{stop.forEach(f=>f());stop=[];me=null;mode='';document.body.dataset.theme='';show('login')}});
+function formulir(m){make=m;show('form');$('#nama').hidden=!m;$('#ft').textContent=$('#ok').textContent=m?'Buat akun':'Log in'}
+$('#reg').onclick=()=>formulir(true);$('#in').onclick=()=>formulir(false);$('#back').onclick=()=>show('login');
+$('#ok').onclick=async()=>{const name=$('#nama').value.trim(),username=$('#un').value.trim().toLowerCase(),pw=$('#pw').value,mail=username+'@nexoblox.app';
+ if(!/^\w{3,16}$/.test(username)||pw.length<6||(make&&!name))return alert('Lengkapi data: username 3–16 huruf/angka/_, password minimal 6');
+ busy=true;$('#ok').disabled=true;let u;
+ try{if(make){u=(await createUserWithEmailAndPassword(auth,mail,pw)).user;await update(ref(db,'nexoblox'),{['users/'+u.uid]:{name,username},['usernames/'+username]:u.uid})}else u=(await signInWithEmailAndPassword(auth,mail,pw)).user;$('#pw').value='';await enter(u)}
+ catch(e){if(make&&u)await deleteUser(u).catch(()=>{});gagal(e)}busy=false;$('#ok').disabled=false};
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ try{if(d.t)go(d.t);if(d.g)play(d.g);
+ if('th'in d){data.theme=d.th;document.body.dataset.theme=d.th;save()}
+ if(d.add){await set(N(`requests/${d.add}/${me.uid}`),true);cari()}
+ if(d.ya)await update(ref(db,'nexoblox'),{[`friends/${me.uid}/${d.ya}`]:true,[`friends/${d.ya}/${me.uid}`]:true,[`requests/${me.uid}/${d.ya}`]:null});
+ if(d.no)await set(N(`requests/${me.uid}/${d.no}`),null)}catch(x){gagal(x)}});
+$('#menu').onclick=()=>$('#drawer').style.display='flex';$('#close').onclick=()=>$('#drawer').style.display='none';
+$('#logout').onclick=()=>signOut(auth);$('#out').onclick=()=>go('beranda');
+const joy=$('#joy'),knob=$('#knob');
+const move=e=>{const r=joy.getBoundingClientRect();let x=(e.clientX-r.x-60)/45,y=(e.clientY-r.y-60)/45,l=Math.max(1,Math.hypot(x,y));jx=x/l;jy=y/l;knob.style.transform=`translate(${jx*36}px,${jy*36}px)`};
+joy.onpointerdown=e=>{joy.setPointerCapture(e.pointerId);move(e)};joy.onpointermove=e=>{if(joy.hasPointerCapture(e.pointerId))move(e)};joy.onpointerup=joy.onpointercancel=()=>{jx=jy=0;knob.style.transform=''};
+$('#jump').onpointerdown=()=>{if(A.g.position.y<=0)vy=7};
+const clock=new THREE.Clock();
+R.setAnimationLoop(()=>{
+ const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTime,P=A.g.position,playing=mode&&mode!='avatar';
+ let walking=A.walk;
+ if(playing){
+  walking=Math.hypot(jx,jy)>.1;
+  // kamera di belakang avatar (wajah menghadap -Z)
+  P.x=THREE.MathUtils.clamp(P.x-0+jx*5*d,-11.5,11.5);P.z=THREE.MathUtils.clamp(P.z+jy*5*d,-11.5,11.5);
+  if(walking)A.g.rotation.y=Math.atan2(-jx,-jy);
+  vy-=18*d;P.y=Math.max(0,P.y+vy*d);if(!P.y)vy=0;
+  coins.forEach(c=>{c.rotation.z+=d*3;if(c.visible&&Math.hypot(c.position.x-P.x,c.position.z-P.z)<.8&&P.y<1){score++;U().coin++;U().best[mode]=Math.max(score,U().best[mode]||0);save();place(c)}});
+  if(mode=='waktu'&&(time-=d)<=0){alert('Waktu habis! Skor '+score);jx=jy=0;go('beranda');return}
+  hud();cam.position.set(P.x,6,P.z+9);cam.lookAt(P.x,1.5,P.z);
+ }else{A.g.rotation.y=spin;cam.position.set(0,2.5,-6);cam.lookAt(0,1.4,0)}
+ const s=walking?Math.sin(t*8)*.55:0;A.limbs.forEach((l,i)=>l.rotation.x=[s,-s,-s,s][i]);
+ if(mode)R.render(scene,cam);
+});
+$('#nav').style.display='none';
+</script></body></html>
