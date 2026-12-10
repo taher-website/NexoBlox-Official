@@ -34,25 +34,28 @@ button{transition:transform .18s cubic-bezier(.3,1.6,.5,1),background-color .25s
 #modal{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:18px;background:#06215055;opacity:0;visibility:hidden;transition:.25s}#modal.buka{opacity:1;visibility:visible}
 #win{width:100%;max-width:420px;max-height:80dvh;overflow:auto;padding:16px;display:grid;gap:12px;transform:scale(.85);transition:transform .35s cubic-bezier(.2,1.5,.4,1)}#modal.buka #win{transform:none}
 #stage{height:38dvh}.tabs{display:flex;gap:8px;overflow-x:auto;flex:none;padding-bottom:4px}.tabs button{flex:none}.pilih{outline:3px solid #0d5be8}
+#drawer{inset:0 25% 0 0;padding-top:20px;overflow:auto}
+#tirai{position:fixed;inset:0;z-index:4;background:#06215044;opacity:0;visibility:hidden;transition:.3s;touch-action:none}#tirai.buka{opacity:1;visibility:visible}
+#isiLaci{display:grid;gap:10px}
 </style></head><body>
 <section class="s on" id="load" style="align-items:center;justify-content:center"><div class="logo">NexoBlox</div><div id="bar"><i></i></div></section>
 <section class="s" id="login" style="justify-content:flex-end"><div class="sp row" style="justify-content:center"><div class="logo" style="font-size:54px">NexoBlox</div></div>
-<div class="g" style="padding:16px;display:grid;gap:14px"><button class="b" id="reg">Buat akun</button><button id="in">Log in</button></div></section>
+<div class="g" style="padding:16px;display:grid;gap:14px"><button class="b" id="reg">Buat akun</button><button id="in">Log in</button><div id="riwayat" style="display:grid;gap:8px"></div></div></section>
 <section class="s" id="form" style="justify-content:center"><h2 id="ft"></h2><input id="nama" placeholder="Nama (tampil di beranda)" maxlength="20"><input id="un" placeholder="Username (untuk dicari teman)" maxlength="16" autocapitalize="none"><input id="pw" type="password" placeholder="Password (minimal 6)"><button class="b" id="ok"></button><button id="back">Kembali</button></section>
 <section class="s" id="home">
 <div class="row"><button class="g" id="menu"><i class="fa-solid fa-bars"></i></button><div class="logo" style="font-size:25px">NexoBlox</div><span class="sp"></span><b class="g" style="padding:10px 14px"><i class="fa-solid fa-coins"></i> <span id="coin">0</span></b></div>
 <div id="page" style="display:grid;gap:14px"></div></section>
 <section class="s" id="game"><div class="hud g" style="left:12px;top:12px"><button id="out">Keluar</button></div><div class="hud g row" style="right:12px;top:12px"><img class="pf me"><div><b class="nm"></b><div id="score"></div></div></div><div id="joy" class="g"><div id="knob"></div></div><button id="jump" class="b">Lompat</button></section>
 <nav class="g" id="nav" style="display:none"><button data-t="beranda"><i class="fa-solid fa-house"></i><br>Beranda</button><button data-t="teratas"><i class="fa-solid fa-trophy"></i><br>Teratas</button><button data-t="avatar"><i class="fa-solid fa-user"></i><br>Avatar</button><button data-t="chat"><i class="fa-solid fa-comment"></i><br>Chat</button></nav>
-<div id="drawer" class="g"><button data-t="panduan"><i class="fa-solid fa-book"></i> Panduan</button><button data-t="atur"><i class="fa-solid fa-gear"></i> Pengaturan</button><span class="sp"></span><button id="logout">Keluar akun</button></div>
+<div id="tirai"></div><div id="drawer" class="g"><div class="row"><button id="mundur" aria-label="Kembali"><i class="fa-solid fa-chevron-left"></i></button><h3 id="judul"></h3></div><div id="isiLaci"></div><span class="sp"></span><button id="logout">Keluar akun</button></div>
 <div id="modal"><div id="win" class="g"><div class="row"><h3>Tambah teman</h3><span class="sp"></span><button id="tutup" aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button></div><div class="row"><input id="q" placeholder="Username teman"><button class="b" id="cari"><i class="fa-solid fa-magnifying-glass"></i></button></div><div id="hasil"></div><h3>Permintaan tertunda</h3><div id="pending" style="display:grid;gap:8px"></div></div></div>
 <canvas id="cv" style="display:none"></canvas>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updatePassword,reauthenticateWithCredential,EmailAuthProvider,deleteUser} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import {getDatabase,ref,get,set,update,onValue} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+import {initializeApp,getApps} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updatePassword,reauthenticateWithCredential,EmailAuthProvider,deleteUser} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getDatabase,ref,get,set,update,onValue,query,orderByChild,limitToLast} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 const $=s=>document.querySelector(s),all=s=>document.querySelectorAll(s);
 function makeAvatar(scene){
@@ -139,8 +142,14 @@ function pakai(id,hue){
 }
 return {g:avatar,limbs:[leftArm,rightArm,leftLeg,rightLeg],pakai};
 }
-const app=initializeApp({apiKey:"AIzaSyBp4P3nv9w1xYEH_9wNPxq2E-no292ugDM",authDomain:"server-taher.firebaseapp.com",databaseURL:"https://server-taher-default-rtdb.firebaseio.com",projectId:"server-taher",appId:"1:79596136495:web:93779c3b3983376253beda"});
-const auth=getAuth(app),db=getDatabase(app),N=p=>ref(db,'nexoblox/'+p),read=async p=>(await get(N(p))).val();
+const cfg={apiKey:"AIzaSyBp4P3nv9w1xYEH_9wNPxq2E-no292ugDM",authDomain:"server-taher.firebaseapp.com",databaseURL:"https://server-taher-default-rtdb.firebaseio.com",projectId:"server-taher",appId:"1:79596136495:web:93779c3b3983376253beda"};
+// tiap akun punya sesi Firebase sendiri, jadi login cepat tanpa menyimpan password
+let auth,db;
+const pilih=n=>{const a=getApps().find(x=>x.name==n)||initializeApp(cfg,n);auth=getAuth(a);db=getDatabase(a)};
+const ambil=(k,d)=>{try{return JSON.parse(localStorage[k])}catch(e){return d}},taruh=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){}};
+pilih('[DEFAULT]');
+const 
+N=p=>ref(db,'nexoblox/'+p),read=async p=>(await get(N(p))).val();
 let me=null,prof={},data={},reqs={},pals={},tab='',busy=false,make=false,stop=[];
 const U=()=>data,gagal=e=>alert('Gagal: '+(e.code||e.message)),save=()=>set(N('data/'+me.uid),data).catch(gagal);
 const cv=$('#cv'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;
@@ -155,7 +164,7 @@ function potret(){const v=coins.map(c=>c.visible),r=A.g.rotation.y,p=A.g.positio
 const fotoAsli=potret();let foto=fotoAsli;
 let mode='',score=0,time=0,vy=0,jx=0,jy=0,spin=0;
 function mount(el){el.prepend(cv);cv.style.display='block';const w=el.clientWidth,h=el.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
-function show(id){all('.s').forEach(s=>s.classList.toggle('on',s.id==id));$('#nav').style.display=id=='home'?'flex':'none';$('#drawer').classList.remove('buka');$('#modal').classList.remove('buka');const m=$('#menu i');if(m)m.className='fa-solid fa-bars'}
+function show(id){all('.s').forEach(s=>s.classList.toggle('on',s.id==id));$('#nav').style.display=id=='home'?'flex':'none';$('#drawer').classList.remove('buka');$('#tirai').classList.remove('buka');$('#modal').classList.remove('buka');const m=$('#menu i');if(m)m.className='fa-solid fa-bars'}
 const games=[['koin','Kumpul Koin','coins','#2f8cff,#8fe3ff'],['waktu','Kejar Waktu','stopwatch','#0b3fae,#35b6ff']];
 const esc=v=>String(v).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),ic=n=>`<i class="fa-solid fa-${n}"></i>`;
 const cards=()=>'<div class="grid">'+games.map(g=>`<button class="g card" data-g="${g[0]}"><div class="art" style="color:#fff;background:linear-gradient(150deg,${g[3]})">${ic(g[2])}</div>${g[1]}</button>`).join('')+'</div>';
@@ -169,50 +178,67 @@ async function cari(){try{const q=$('#q').value.trim().toLowerCase().replace('@'
  const id=await read('usernames/'+q);if(!id)return h.textContent='Username tidak ditemukan.';if(id==me.uid)return h.textContent='Itu username kamu sendiri.';
  const [u]=await profil([id]);const sent=await read(`requests/${id}/${me.uid}`).catch(()=>null);
  h.innerHTML=baris(u,pals[id]?'Sudah berteman':reqs[id]?'Cek permintaan tertunda':sent?'Terkirim':`<button class="b" data-add="${id}">Minta berteman</button>`)}catch(e){gagal(e)}}
+const kaos=id=>{const w=id=='logo'?'#f4f8ff':id=='acak'?`hsl(${data.hue||200},70%,48%)`:'#1f6fe0';
+ const motif=id=='kemeja'?'<path d="M38 12l12 17 12-17" fill="#fff"/><path d="M50 29v59" stroke="#fff" stroke-width="2"/><g fill="#fff"><circle cx="50" cy="42" r="2.5"/><circle cx="50" cy="58" r="2.5"/><circle cx="50" cy="74" r="2.5"/></g>':id=='logo'?'<text x="50" y="52" text-anchor="middle" font-size="11" font-weight="900" font-style="italic" fill="#0a45c9">NexoBlox</text>':`<path d="M28 44h44v12H28zM28 61h44v5H28z" fill="hsl(${((data.hue||200)+150)%360},85%,70%)"/>`;
+ return `<svg viewBox="0 0 100 100" width="100%" height="64"><path d="M34 12L8 26l9 22 11-4v46h44V44l11 4 9-22-26-14q-16 16-32 0z" fill="${w}" stroke="#0b2354" stroke-width="2.5" stroke-linejoin="round"/>${motif}</svg>`};
 const modal=v=>$('#modal').classList.toggle('buka',v);
 $('#cari').onclick=cari;$('#tutup').onclick=()=>modal(false);$('#modal').onclick=e=>{if(e.target.id=='modal')modal(false)};
 const baju=[['kemeja','Kemeja biru','shirt'],['logo','Baju NexoBlox','cube'],['acak','Baju random','shuffle']];
 function lemari(k){all('[data-k]').forEach(b=>b.classList.toggle('b',b.dataset.k==k));
- $('#isi').innerHTML=k=='Baju'?'<div class="grid" style="grid-template-columns:1fr 1fr 1fr">'+baju.map(x=>`<button class="g card ${data.baju==x[0]?'pilih':''}" data-baju="${x[0]}" style="text-align:center;font-size:12px"><div class="art" style="height:64px;font-size:28px">${ic(x[2])}</div>${x[1]}<br>Gratis</button>`).join('')+'</div>':`<p style="text-align:center">${k} masih kosong.</p>`}
+ $('#isi').innerHTML=k=='Baju'?'<div class="grid" style="grid-template-columns:1fr 1fr 1fr">'+baju.map(x=>`<button class="g card ${data.baju==x[0]?'pilih':''}" data-baju="${x[0]}" style="text-align:center;font-size:12px">${kaos(x[0])}<br>${x[1]}<br>Gratis</button>`).join('')+'</div>':`<p style="text-align:center">${k} masih kosong.</p>`}
 function go(t){
  if(t=='tambah'){modal(true);pending();return}
+ if(t=='panduan'||t=='atur'){isiLaci(t);return}
+ catat();
  tab=t;show('home');mode='';all('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));
  const p=$('#page');$('#coin').textContent=data.coin;A.walk=0;
- if(t=='beranda'){p.innerHTML=`<div class="row"><img class="pf me"><b class="nm"></b></div><div class="row" id="teman" style="overflow-x:auto;align-items:start"></div><input id="find" placeholder="Cari game"><h3>Direkomendasikan untukmu</h3>${cards()}`;circles();$('#find').oninput=e=>all('[data-g]').forEach(c=>c.hidden=!c.textContent.toLowerCase().includes(e.target.value.toLowerCase()))}
- if(t=='teratas')p.innerHTML='<h3>Skor terbaikmu</h3>'+games.map(g=>`<div class="g row" style="padding:16px">${ic(g[2])} ${g[1]}<span class="sp"></span><b>${data.best[g[0]]||0}</b></div>`).join('');
- if(t=='panduan')p.innerHTML='<h3>Panduan</h3>'+[['Akun','Username dipakai teman untuk mencarimu. Kamu tetap masuk sampai menekan Keluar akun.'],['Teman','Di Beranda, tekan Tambah teman, cari username, lalu Minta berteman. Terima atau tolak di Permintaan tertunda.'],['Bermain','Pilih game, gerakkan joystick, tekan Lompat, dan ambil koin. Kejar Waktu berdurasi 30 detik.'],['Menu bawah','Beranda, skor terbaik, avatar 3D, dan catatan.'],['Pengaturan','Ganti tema dan password.']].map(x=>`<div class="g" style="padding:14px"><b>${x[0]}</b><p>${x[1]}</p></div>`).join('')+'<p style="text-align:center">© 2026 TaherJs. NexoBlox.</p>';
- if(t=='atur'){p.innerHTML='<h3>Tema</h3><div class="row">'+[['','Putih biru'],['langit','Langit'],['malam','Biru malam']].map(x=>`<button class="g" data-th="${x[0]}">${x[1]}</button>`).join('')+'</div><h3>Ubah password</h3><input type="password" id="lama" placeholder="Password lama"><input type="password" id="baru" placeholder="Password baru (minimal 6)"><button class="b" id="ganti">Simpan password</button>';
-  $('#ganti').onclick=async()=>{try{await reauthenticateWithCredential(me,EmailAuthProvider.credential(me.email,$('#lama').value));await updatePassword(me,$('#baru').value);alert('Password diubah');go('atur')}catch(e){gagal(e)}}}
- if(t=='chat'){p.innerHTML='<h3>Catatan (chat teman belum ada)</h3><div id="msgs" style="display:grid;gap:8px"></div><div class="row"><input id="msg" placeholder="Tulis catatan"><button class="b" id="send">Simpan</button></div>';
-  const draw=()=>$('#msgs').innerHTML=data.chat.map(m=>`<div class="g" style="padding:12px">${esc(m)}</div>`).join('');draw();
-  $('#send').onclick=()=>{const v=$('#msg').value.trim();if(v){data.chat.push(v);$('#msg').value='';save();draw()}}}
+ if(t=='beranda'){p.innerHTML=`<div class="row" style="gap:16px"><img class="pf me" style="width:96px;height:96px"><b class="nm" style="font-size:26px"></b></div><h3>Teman</h3><div class="row" id="teman" style="overflow-x:auto;align-items:start"></div><input id="find" placeholder="Cari game"><h3>Direkomendasikan untukmu</h3>${cards()}`;circles();$('#find').oninput=e=>all('[data-g]').forEach(c=>c.hidden=!c.textContent.toLowerCase().includes(e.target.value.toLowerCase()))}
+ if(t=='chat')p.innerHTML='';
+ if(t=='teratas'){p.innerHTML='<h3>Papan main terlama</h3><div id="papan" style="display:grid;gap:8px">Memuat…</div>';
+  get(query(N('board'),orderByChild('detik'),limitToLast(20))).then(s=>{const l=[];s.forEach(c=>{l.unshift(c.val())});const el=$('#papan');if(el)el.innerHTML=l.map((u,i)=>`<div class="g row" style="padding:14px"><b>${i+1}</b>${esc(u.name)}<span class="sp"></span>${lama(u.detik)}</div>`).join('')||'Belum ada yang bermain.'}).catch(gagal)}
  if(t=='avatar'){p.innerHTML='<div id="stage" class="g"></div><div class="tabs">'+['Rambut','Baju','Celana','Bingkai','Aksesoris'].map(k=>`<button class="g" data-k="${k}">${k}</button>`).join('')+'</div><div id="isi"></div>';mount($('#stage'));mode='avatar';spin=0;A.walk=true;A.g.position.set(0,0,0);coins.forEach(c=>c.visible=false);lemari('Baju');let x;cv.onpointerdown=e=>x=e.clientX;cv.onpointermove=e=>{if(mode=='avatar'&&e.buttons){spin+=(e.clientX-x)*.01;x=e.clientX}}}
  fill();
 }
+const lama=d=>d<60?d+' dtk':d<3600?Math.floor(d/60)+' mnt':Math.floor(d/3600)+' jam '+Math.floor(d%3600/60)+' mnt';
+let baru=0;
+function catat(){if(!baru||!me)return;baru=0;save();set(N('board/'+me.uid),{name:prof.name,detik:data.detik}).catch(gagal)}
+setInterval(()=>{if(me&&mode&&mode!='avatar'&&!document.hidden){data.detik=(data.detik||0)+1;if(++baru>=10)catat()}},1000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)catat()});
+function isiLaci(t){const el=$('#isiLaci');$('#mundur').hidden=!t;$('#judul').textContent=t=='panduan'?'Panduan':t=='atur'?'Pengaturan':'';
+ if(!t)el.innerHTML=`<button data-t="panduan">${ic('book')} Panduan</button><button data-t="atur">${ic('gear')} Pengaturan</button>`;
+ if(t=='panduan')el.innerHTML=[['Akun','Username dipakai teman untuk mencarimu.'],['Login cepat','Setelah keluar, ketuk akunmu di riwayat untuk masuk lagi.'],['Teman','Tekan Tambah teman, cari username, lalu minta berteman.'],['Bermain','Gerakkan joystick, lompat, dan ambil koin.'],['Teratas','Peringkat pemain dengan waktu main terlama.']].map(x=>`<div><b>${x[0]}</b><p>${x[1]}</p></div>`).join('')+'<p>© 2026 TaherJs. NexoBlox.</p>';
+ if(t=='atur'){el.innerHTML='<b>Tema</b>'+[['','Putih biru'],['langit','Langit'],['malam','Biru malam']].map(x=>`<button class="g" data-th="${x[0]}">${x[1]}</button>`).join('')+'<b>Ubah password</b><input type="password" id="lama" placeholder="Password lama"><input type="password" id="baru" placeholder="Password baru (min. 6)"><button class="b" id="ganti">Simpan password</button>';
+  $('#ganti').onclick=async()=>{try{await reauthenticateWithCredential(me,EmailAuthProvider.credential(me.email,$('#lama').value));await updatePassword(me,$('#baru').value);alert('Password diubah');isiLaci('atur')}catch(e){gagal(e)}}}}
+function riwayat(){$('#riwayat').innerHTML=ambil('nxRiwayat',[]).map((r,i)=>`<div class="row"><button class="g sp" data-cepat="${i}">${ic('user')} ${esc(r.name)} @${esc(r.u)}</button><button class="g" data-hapus="${i}" aria-label="Hapus">${ic('trash')}</button></div>`).join('')}
 const fill=()=>{all('.nm').forEach(e=>e.textContent=prof.name);all('.me').forEach(e=>e.src=foto)};
 function play(g){show('game');mount($('#game'));mode=g;score=0;time=g=='waktu'?30:0;A.g.position.set(0,0,0);coins.forEach(place);hud()}
 const hud=()=>$('#score').textContent=`Skor ${score}`+(mode=='waktu'?`, sisa ${Math.ceil(time)} dtk`:'');
-async function enter(user){try{me=user;prof=await read('users/'+user.uid);if(!prof){await signOut(auth);return}
+async function enter(user){try{me=user;prof=await read('users/'+user.uid);if(!prof){await signOut(auth);keLogin();return}
  data={coin:0,best:{},chat:[],theme:'',...await read('data/'+user.uid)};document.body.dataset.theme=data.theme;A.pakai(data.baju,data.hue);foto=potret();
- stop=[onValue(N('requests/'+me.uid),s=>{reqs=s.val()||{};circles();pending()},gagal),onValue(N('friends/'+me.uid),s=>{pals=s.val()||{};circles()},gagal)];go('beranda')}catch(e){show('login');gagal(e)}}
-onAuthStateChanged(auth,u=>{if(busy)return;if(u)enter(u);else{stop.forEach(f=>f());stop=[];me=null;mode='';document.body.dataset.theme='';show('login')}});
+ stop=[onValue(N('requests/'+me.uid),s=>{reqs=s.val()||{};circles();pending()},gagal),onValue(N('friends/'+me.uid),s=>{pals=s.val()||{};circles()},gagal)];taruh('nxAktif',auth.app.name);taruh('nxRiwayat',[{app:auth.app.name,u:prof.username,name:prof.name},...ambil('nxRiwayat',[]).filter(r=>r.u!=prof.username)]);go('beranda')}catch(e){me=null;keLogin();gagal(e)}}
+function keLogin(){mode='';document.body.dataset.theme='';riwayat();show('login')}
+(async()=>{const n=ambil('nxAktif','[DEFAULT]');if(n){pilih(n);await auth.authStateReady();if(auth.currentUser)return enter(auth.currentUser)}keLogin()})();
 function formulir(m){make=m;show('form');$('#nama').hidden=!m;$('#ft').textContent=$('#ok').textContent=m?'Buat akun':'Log in'}
 $('#reg').onclick=()=>formulir(true);$('#in').onclick=()=>formulir(false);$('#back').onclick=()=>show('login');
 $('#ok').onclick=async()=>{const name=$('#nama').value.trim(),username=$('#un').value.trim().toLowerCase(),pw=$('#pw').value,mail=username+'@nexoblox.app';
  if(!/^\w{3,16}$/.test(username)||pw.length<6||(make&&!name))return alert('Lengkapi data: username 3–16 huruf/angka/_, password minimal 6');
- busy=true;$('#ok').disabled=true;let u;
- try{if(make){u=(await createUserWithEmailAndPassword(auth,mail,pw)).user;await update(ref(db,'nexoblox'),{['users/'+u.uid]:{name,username},['usernames/'+username]:u.uid})}else u=(await signInWithEmailAndPassword(auth,mail,pw)).user;$('#pw').value='';await enter(u)}
- catch(e){if(make&&u)await deleteUser(u).catch(()=>{});gagal(e)}busy=false;$('#ok').disabled=false};
+ $('#ok').disabled=true;let u;
+ try{pilih('nx-'+username);if(make){u=(await createUserWithEmailAndPassword(auth,mail,pw)).user;await update(ref(db,'nexoblox'),{['users/'+u.uid]:{name,username},['usernames/'+username]:u.uid})}else u=(await signInWithEmailAndPassword(auth,mail,pw)).user;$('#pw').value='';await enter(u)}
+ catch(e){if(make&&u)await deleteUser(u).catch(()=>{});gagal(e)}$('#ok').disabled=false};
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- try{if(d.t)go(d.t);if(d.k)lemari(d.k);
+ try{if(d.t)go(d.t);
+ if(d.cepat){const r=ambil('nxRiwayat',[])[d.cepat];pilih(r.app);await auth.authStateReady();if(auth.currentUser)await enter(auth.currentUser);else{formulir(false);$('#un').value=r.u}}
+ if(d.hapus){const l=ambil('nxRiwayat',[]),[r]=l.splice(d.hapus,1);pilih(r.app);await auth.authStateReady();await signOut(auth);taruh('nxRiwayat',l);riwayat()}if(d.k)lemari(d.k);
  if(d.baju){data.baju=data.baju==d.baju&&d.baju!='acak'?'':d.baju;if(d.baju=='acak')data.hue=Math.floor(Math.random()*360);A.pakai(data.baju,data.hue);foto=potret();mount($('#stage'));lemari('Baju');save()}if(d.g)play(d.g);
  if('th'in d){data.theme=d.th;document.body.dataset.theme=d.th;save()}
  if(d.add){await set(N(`requests/${d.add}/${me.uid}`),true);cari()}
  if(d.ya)await update(ref(db,'nexoblox'),{[`friends/${me.uid}/${d.ya}`]:true,[`friends/${d.ya}/${me.uid}`]:true,[`requests/${me.uid}/${d.ya}`]:null});
  if(d.no)await set(N(`requests/${me.uid}/${d.no}`),null)}catch(x){gagal(x)}});
-const laci=v=>{$('#drawer').classList.toggle('buka',v);$('#menu i').className='fa-solid fa-'+(v?'xmark':'bars')};
-$('#menu').onclick=()=>{$('#home').scrollTo(0,0);laci(!$('#drawer').classList.contains('buka'))};
-$('#logout').onclick=()=>signOut(auth);$('#out').onclick=()=>go('beranda');
+const laci=v=>{$('#drawer').classList.toggle('buka',v);$('#tirai').classList.toggle('buka',v)};
+$('#menu').onclick=()=>{isiLaci('');laci(true)};$('#mundur').onclick=()=>isiLaci('');
+// tirai menelan sentuhan di luar menu, jadi tombol di belakangnya tidak ikut tertekan
+$('#tirai').onclick=()=>laci(false);
+$('#logout').onclick=()=>{catat();stop.forEach(f=>f());stop=[];me=null;taruh('nxAktif','');keLogin()};$('#out').onclick=()=>go('beranda');
 const joy=$('#joy'),knob=$('#knob');
 const move=e=>{const r=joy.getBoundingClientRect();let x=(e.clientX-r.x-60)/45,y=(e.clientY-r.y-60)/45,l=Math.max(1,Math.hypot(x,y));jx=x/l;jy=y/l;knob.style.transform=`translate(${jx*36}px,${jy*36}px)`};
 joy.onpointerdown=e=>{joy.setPointerCapture(e.pointerId);move(e)};joy.onpointermove=e=>{if(joy.hasPointerCapture(e.pointerId))move(e)};joy.onpointerup=joy.onpointercancel=()=>{jx=jy=0;knob.style.transform=''};
