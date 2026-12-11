@@ -70,6 +70,7 @@ import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOu
 import {getDatabase,ref,get,set,update,onValue,push,serverTimestamp,onDisconnect,remove,query,orderByChild,limitToLast} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 const $=s=>document.querySelector(s),all=s=>document.querySelectorAll(s);
+const bebasLanskap=()=>{try{screen.orientation?.unlock?.()}catch(e){}if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{})};bebasLanskap();addEventListener('pageshow',bebasLanskap);
 function makeAvatar(scene){
 const avatar=new THREE.Group();scene.add(avatar);
 const mat=(color,rough=.75)=>new THREE.MeshStandardMaterial({color,roughness:rough});
@@ -287,7 +288,7 @@ function gerak(a,st,o,t){const [LA,RA,LL,RL]=a.limbs,B=a.badan,fa=LA.userData.fo
  a.flap(t);a.efek(t)}
 const SLOT=['jubah','kalung','baju','rambut','celana','sayap','mata','bingkai','aj','ai','af'],gaya=()=>Object.fromEntries(SLOT.map(k=>[k,data[k]||'']));
 let pratinjau='jalan',pitch=.4,jarak=9,duduk=null,terbang=false,kursi=[],koin=[];
-const games=[{id:'taman',nama:'Garden Friend',get ikon(){return `<img class="ikon" alt="Garden Friend" src="${ikonSimpan||'garden.png'}" onerror="this.onerror=null;this.src='${cadangan}'">`},info:'Taman untuk cari teman. Jalan-jalan, bertemu pemain lain, lalu ketuk namanya untuk minta berteman.',buat:taman},{id:'fireshoot',nama:'Fire Shoot',url:'fireshoot.html',get ikon(){return `<img class="ikon" alt="Fire Shoot" src="fire.png" onerror="this.onerror=null;this.src='${apiCadangan}'">`},info:'Map gunung api terpisah. Tembak Golem Api, hindari lava, dan main bareng pemain lain. Koin dan avatarmu ikut terbawa.'}];
+const games=[{id:'taman',nama:'Garden Friend',get ikon(){return `<img class="ikon" alt="Garden Friend" src="${ikonSimpan||'garden.png'}" onerror="this.onerror=null;this.src='${cadangan}'">`},info:'Taman untuk cari teman. Jalan-jalan, bertemu pemain lain, lalu ketuk namanya untuk minta berteman.',buat:taman},{id:'firedemon',nama:'Fire Demon',url:'firedemon.html',get ikon(){return `<img class="ikon" alt="Fire Demon" src="fire.png" onerror="this.onerror=null;this.src='${apiCadangan}'">`},info:'Map gunung api terpisah. Pegang pistol, lawan iblis lava lemah dan kuat, hindari sungai lava, dan main bareng pemain lain. Koin dan avatarmu ikut terbawa.'}];
 const apiCadangan='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#2a0d08"/><path fill="#ff6a1a" d="M50 12c6 16 24 26 24 46a24 24 0 0 1-48 0c0-12 7-18 12-26 2 8 6 10 8 10-2-12 0-22 4-30z"/><path fill="#ffd23a" d="M50 48c4 8 12 12 12 22a12 12 0 0 1-24 0c0-6 4-9 6-13 1 4 3 5 4 5-1-5 0-10 2-14z"/></svg>').replace(/'/g,'%27');
 let svr=1,lain={},lepas,animasi,yaw=0,kirim=0;
 async function lembar(id){const g=games.find(x=>x.id==id);
