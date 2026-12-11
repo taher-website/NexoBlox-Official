@@ -9,7 +9,7 @@ html,body{height:100%;overflow:hidden;font-family:Rubik,sans-serif;color:#0b2354
 button{font:600 15px Rubik;color:inherit;border:0;padding:13px 16px;border-radius:15px;transition:transform .18s cubic-bezier(.3,1.6,.5,1),box-shadow .18s,filter .2s}button:active{transform:scale(.93);filter:brightness(1.08)}
 .b{background:linear-gradient(#3b9bff,#0d5be8);color:#fff;box-shadow:0 5px 0 #083d9f,inset 0 2px 0 #ffffff66}.b:active{transform:translateY(4px);box-shadow:0 1px 0 #083d9f}
 .hud{position:fixed;z-index:2;padding:8px 14px;font-weight:600;font-size:14px}
-#info{left:50%;top:12px;translate:-50% 0;text-align:center;white-space:nowrap}
+#info{left:50%;top:env(safe-area-inset-top);translate:-50% 0;text-align:center;white-space:nowrap;font-size:11px;padding:3px 12px;border-radius:0 0 14px 14px;pointer-events:none}
 #stat{right:calc(12px + env(safe-area-inset-right));top:12px;text-align:right;line-height:1.35}
 #hp{position:fixed;z-index:2;left:50%;bottom:18px;translate:-50% 0;width:min(240px,36vw);height:16px;border-radius:9px;padding:0;overflow:hidden}#hp i{display:block;height:100%;width:100%;background:linear-gradient(#3b9bff,#0d5be8);transition:width .15s}
 #aim{position:fixed;z-index:1;left:50%;top:50%;width:22px;height:22px;translate:-50% -50%;border:2px solid #fffd;border-radius:50%;pointer-events:none}#aim:after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;translate:-50% -50%;background:#0d5be8;border-radius:50%}
@@ -18,7 +18,7 @@ button{font:600 15px Rubik;color:inherit;border:0;padding:13px 16px;border-radiu
 #tembak{position:fixed;z-index:2;right:calc(26px + env(safe-area-inset-right));bottom:34px;width:104px;height:104px;border-radius:50%;font-size:38px;touch-action:none}
 #jump{position:fixed;z-index:2;right:calc(146px + env(safe-area-inset-right));bottom:44px;width:78px;height:78px;border-radius:50%;font-size:22px;touch-action:none}
 #flash{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(transparent 40%,#e01800cc);opacity:0;transition:opacity .25s}
-#banner{position:fixed;z-index:2;left:50%;top:22%;translate:-50% 0;font:italic 900 36px Rubik;letter-spacing:-1px;color:#fff;text-shadow:0 3px 0 #0a45c9;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}
+#banner{position:fixed;z-index:2;left:50%;top:30px;translate:-50% 0;font:italic 900 22px Rubik;letter-spacing:-1px;color:#fff;text-shadow:0 3px 0 #0a45c9;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}
 .ov{position:fixed;inset:0;z-index:5;display:none;place-items:center;padding:20px;text-align:center;background:radial-gradient(90% 50% at 100% 0,#8fd8ff,transparent),radial-gradient(80% 55% at 0 75%,#6c9dff,transparent),#eef5ff}.ov.p{background:#06215066}.ov.on{display:grid}
 .ov>div{display:grid;gap:12px;justify-items:center;max-width:340px;width:100%;padding:18px}.ov img{width:96px;height:96px;border-radius:22px}
 .tag{position:fixed;z-index:1;translate:-50% -100%;padding:5px 10px;font-size:12px;font-weight:600;background:#fffd;color:#0b2354;border-radius:22px;pointer-events:none;white-space:nowrap}
@@ -29,7 +29,7 @@ button,input{font:600 15px Rubik}input{color:inherit;border:0;padding:13px 16px;
 .tl{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tl button{height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:18px;font-weight:700;width:100%}.tl i{font-size:20px}
 #chat{position:fixed;left:12px;top:70px;width:min(320px,80vw);z-index:3;padding:10px;display:none;gap:8px}#chat.buka{display:grid}#pesan{height:34dvh;overflow:auto;font-size:13px;overflow-wrap:anywhere}#chat input{padding:9px}
 #joy,#jump,#tembak{scale:var(--ukuran,1);opacity:var(--jelas,1)}
-@media(max-width:900px){#info{top:74px;font-size:12px}}
+@media(orientation:portrait){#info{top:70px;border-radius:14px}}
 </style></head><body>
 <canvas id="cv"></canvas><div id="flash"></div><div id="aim"></div><div id="banner"></div>
 <div class="g atas" style="left:12px"><button id="menu" aria-label="Menu game"><i class="fa-solid fa-bars"></i></button></div><div class="g atas" style="left:74px"><button id="bukaChat" aria-label="Chat"><i class="fa-solid fa-comment-dots"></i></button></div><div class="g atas" style="left:136px"><button id="pov" aria-label="Kamera first person"><i class="fa-solid fa-camera"></i></button></div>
@@ -343,9 +343,9 @@ function pistol(a){const gun=new THREE.Group(),bx=(w,h,d,m,x,y,z)=>{const o=new 
  const c1=new THREE.Mesh(new THREE.ConeGeometry(.07,.42,6),mKilat);c1.rotation.x=Math.PI/2;c1.position.z=.2;const c2=new THREE.Mesh(new THREE.ConeGeometry(.16,.2,6),mKilat);c2.rotation.x=Math.PI/2;c2.position.z=.08;fl.add(c1,c2,new THREE.Mesh(new THREE.SphereGeometry(.1,8,6),mKilat));gun.add(fl);
  const inner=new THREE.Group();inner.rotation.y=Math.PI;inner.add(gun);const h=new THREE.Group();h.rotation.x=-Math.PI/2;h.scale.setScalar(1.6);h.position.set(0,-.58,-.22);h.add(inner);
  a.limbs[1].userData.forearm.add(h);a.gunFlash=fl;a.flashT=0}
-const poseGun=(a,nembak)=>{a.limbs[1].rotation.x=nembak?1.5:1.05;a.limbs[1].userData.forearm.rotation.x=0};
-function flashShow(a){a.gunFlash.visible=true;a.gunFlash.rotation.z=Math.random()*6.28;a.flashT=.07;a.gunFlash.getWorldPosition(muzL.position);muzT=.09}
-const redupFlash=(a,d)=>{if(a.flashT>0){a.flashT-=d;if(a.flashT<=0)a.gunFlash.visible=false}};
+const poseGun=(a,nembak)=>{const k=a.tendang||0;a.limbs[1].rotation.x=(nembak?1.5:1.05)+k*.5;a.limbs[1].userData.forearm.rotation.x=k*.4;a.badan.rotation.x+=k*.09;a.badan.position.z=k*.12};
+function flashShow(a){a.tendang=1;a.gunFlash.visible=true;a.gunFlash.rotation.z=Math.random()*6.28;a.flashT=.07;a.gunFlash.getWorldPosition(muzL.position);muzT=.09}
+const redupFlash=(a,d)=>{a.tendang=(a.tendang||0)*Math.exp(-d*14);if(a.flashT>0){a.flashT-=d;if(a.flashT<=0)a.gunFlash.visible=false}};
 // ===== Pemain, musuh, peluru =====
 const A=makeAvatar(scene);A.pakai(gaya());pistol(A);
 const P=A.g.position;let hp=100,vy=0,yaw=0,pitch=.35,jarak=8,jx=0,jy=0,tembakOn=false,cdT=0,lastShot=0,shots=0,bd=0,hitT=0;
@@ -358,6 +358,9 @@ let ac;const snd=(f,dur,ty,v=.07,f2)=>{try{ac=ac||new AudioContext();const o=ac.
 const sfx=new Audio('https://g.top4top.io/m_3875gyvga0.mp3');sfx.preload='auto';
 const suaraTembak=v=>{try{const n=sfx.cloneNode(true);n.volume=v;n.play().catch(()=>snd(520,.14,'sawtooth',.05,140))}catch(e){snd(520,.14,'sawtooth',.05,140)}};
 const batuK=M(0x3a2420),retak=new THREE.MeshStandardMaterial({color:0xff7a1a,emissive:0xff4a00,emissiveIntensity:2}),duri=new THREE.MeshStandardMaterial({color:0x4a1410,emissive:0xb02a08,emissiveIntensity:.9,roughness:.8}),apiM=new THREE.MeshBasicMaterial({color:0xffa22a,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false}),hpBg=new THREE.MeshBasicMaterial({color:0x000000,side:2}),hpFg=new THREE.MeshBasicMaterial({color:0xff3b1a,side:2});
+const mGaris=new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.BackSide,depthWrite:false,fog:false});
+function garisPutih(root,sk){const daftar=[];root.traverse(m=>{if(m.isMesh&&m.material!==apiM)daftar.push(m)});
+ for(const m of daftar){m.geometry.computeBoundingBox();const u=m.geometry.boundingBox.getSize(new THREE.Vector3()),t=2*.07/sk,o=new THREE.Mesh(m.geometry,mGaris);o.scale.set(1+t/u.x,1+t/u.y,1+t/u.z);o.renderOrder=1;m.renderOrder=2;m.add(o)}}
 function iblis(kuat){const root=new THREE.Group(),g=new THREE.Group(),tub=M(kuat?0x2a1a17:0x55321f),sk=kuat?1.1:.6;g.scale.setScalar(sk);root.add(g);
  const bx=(w,h,d,m,x,y,z,p=g)=>kotak(w,h,d,m,x,y,z,p),cn=(r,h,m,x,y,z,rx,p)=>{const o=new THREE.Mesh(new THREE.ConeGeometry(r,h,5),m);o.position.set(x,y,z);o.rotation.x=rx;o.castShadow=true;p.add(o);return o};
  const body=new THREE.Group();body.position.y=1.6;g.add(body);bx(1.8,1.3,2.8,tub,0,0,0,body);bx(1.5,1.1,1.1,tub,0,.1,-1.6,body);
@@ -370,6 +373,7 @@ function iblis(kuat){const root=new THREE.Group(),g=new THREE.Group(),tub=M(kuat
  const ekor=[];let p=body;for(let i=0;i<6;i++){const s=new THREE.Group();s.position.set(0,0,i?.55:1.4);p.add(s);const k=1-i*.13;bx(1.1*k,.9*k,.7,tub,0,0,.2,s);if(i%2==0)cn(.14*k,.6*k,duri,0,.55*k,.2,-.3,s);ekor.push(s);p=s}
  const api=[];if(kuat)for(let i=0;i<5;i++){const f=cn(.2,.9,apiM,0,1+(i%2)*.1,-1+i*.5,-.1,body);api.push(f)}
  if(kuat)for(let i=0;i<3;i++)api.push(cn(.3-i*.07,1.2,apiM,0,0,.5+i*.35,Math.PI/2,ekor[5]));
+ garisPutih(g,sk);
  const bar=new THREE.Group(),bb=new THREE.Mesh(new THREE.PlaneGeometry(1.7,.2),hpBg),bf=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.13),hpFg);bf.position.z=.01;bar.add(bb,bf);bar.position.y=kuat?4.8:3.3;root.add(bar);
  root.userData={body,kaki,ekor,rahang,api,bar,bf};return root}
 
@@ -465,7 +469,7 @@ R.setAnimationLoop(()=>{const d=Math.min(clock.getDelta(),.05),t=clock.elapsedTi
  const bpa=bg.attributes.position;for(let i=0;i<NB;i++){let y=bpa.getY(i)+bs[i]*d;if(y>24)y=0;bpa.setY(i,y);bpa.setX(i,bpa.getX(i)+Math.sin(t+i)*.3*d)}bpa.needsUpdate=true;
  lavaT.offset.set(t*.03,t*.05);
  gerak(A,paused||mati?'diam':st,data,t);poseGun(A,t-lastShot<.35);redupFlash(A,d);redupFlash(vm,d);muzT-=d;muzL.intensity=muzT>0?40+Math.random()*55:0;
- if(fpv){A.g.rotation.y=yaw;cam.position.set(P.x,P.y+2.4,P.z);cam.rotation.set(-pitch,yaw,0,'YXZ')}else{const r=jarak*Math.cos(pitch);cam.position.set(P.x+Math.sin(yaw)*r,Math.max(.5,P.y+1.9+jarak*Math.sin(pitch)),P.z+Math.cos(yaw)*r);cam.lookAt(P.x,P.y+1.8,P.z)}
+ if(fpv){A.g.rotation.y=yaw;cam.position.set(P.x,P.y+2.4,P.z);cam.rotation.set(-pitch,yaw,0,'YXZ');const k=vm.tendang||0;cam.rotateX(k*.02);pegang.position.set(0,k*.02,k*.16);pegang.rotation.x=k*.1}else{const r=jarak*Math.cos(pitch);cam.position.set(P.x+Math.sin(yaw)*r,Math.max(.5,P.y+1.9+jarak*Math.sin(pitch)),P.z+Math.cos(yaw)*r);cam.lookAt(P.x,P.y+1.8,P.z);cam.rotateX((A.tendang||0)*.012)}
  if(!paused&&t-kirim>.12){kirim=t;set(N(`${jalur}/${uid}`),{name:prof.name,x:+P.x.toFixed(2),y:+P.y.toFixed(2),z:+P.z.toFixed(2),r:+A.g.rotation.y.toFixed(2),s:st,o:gaya(),b:shots,bd}).catch(()=>{})}
  for(const k in lain){const {a,d:q,tag}=lain[k];if(!q)continue;a.g.position.lerp(V.set(q.x,q.y,q.z),.2);a.g.rotation.y=q.r;gerak(a,q.s,q.o||{},t);poseGun(a,performance.now()-lain[k].ts<350);redupFlash(a,d);
   const v=a.g.position.clone().add(new THREE.Vector3(0,3.2,0)).project(cam);tag.hidden=v.z>1;tag.style.left=(v.x+1)*50+'%';tag.style.top=(1-v.y)*50+'%'}
