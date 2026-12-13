@@ -391,7 +391,7 @@ function tembak(t){const muz=P.clone().add(new THREE.Vector3(0,1.7,0)),vd=new TH
  muz.addScaledVector(dir,.9);bola(muz,dir,'p',30);lastShot=t;shots++;bd=[+muz.x.toFixed(2),+muz.y.toFixed(2),+muz.z.toFixed(2),+dir.x.toFixed(3),+dir.y.toFixed(3),+dir.z.toFixed(3)];A.g.rotation.y=Math.atan2(-dir.x,-dir.z);suaraTembak(.55);flashShow(A);if(fpv)flashShow(vm)}
 // ===== Multiplayer (peta ini punya server sendiri, avatar teman terlihat & tembakannya juga) =====
 const lain={};let lepas=null;
-function sambung(){onDisconnect(N(`${jalur}/${uid}`)).remove();set(N('presence/'+uid),{s:'Main Fire Demon'}).catch(()=>{});onDisconnect(N('presence/'+uid)).remove();
+function sambung(){onDisconnect(N(`${jalur}/${uid}`)).remove();set(N('presence/'+uid),{s:'Main Fire Demon',g:'firedemon',sv:svr}).catch(()=>{});onDisconnect(N('presence/'+uid)).remove();
  lepas=onValue(N(jalur),s=>{const v=s.val()||{};delete v[uid];
   for(const k in lain)if(!v[k]){scene.remove(lain[k].a.g);lain[k].tag.remove();delete lain[k]}
   for(const k in v){let o=lain[k];if(!o){const tag=document.createElement('div');tag.className='tag';document.body.append(tag);o=lain[k]={a:makeAvatar(scene),tag,b:v[k].b||0,ts:0};pistol(o.a);o.a.g.position.set(v[k].x,v[k].y,v[k].z)}
