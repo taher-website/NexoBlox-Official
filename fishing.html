@@ -17,7 +17,7 @@ button{font:600 15px Rubik;color:inherit;border:0;padding:13px 16px;border-radiu
 #joy,#jump,#aksi{scale:var(--ukuran,1);opacity:var(--jelas,1)}
 .ov{position:fixed;inset:0;z-index:5;display:none;place-items:center;padding:20px;text-align:center;background:radial-gradient(90% 50% at 100% 0,#8fd8ff,transparent),radial-gradient(80% 55% at 0 75%,#6c9dff,transparent),#eef5ff}.ov.on{display:grid}
 .ov>div{display:grid;gap:12px;justify-items:center;max-width:340px;width:100%;padding:18px}.ov img{width:96px;height:96px;border-radius:22px}
-.tag{position:fixed;z-index:1;translate:-50% -100%;padding:5px 10px;font-size:12px;font-weight:600;background:#fffd;color:#0b2354;border-radius:22px;pointer-events:none;white-space:nowrap}
+.tag{position:fixed;z-index:1;translate:-50% -100%;padding:5px 10px;font-size:12px;font-weight:600;background:none;color:#fff;font-weight:700;text-shadow:-1.5px -1.5px 0 #0b2354,1.5px -1.5px 0 #0b2354,-1.5px 1.5px 0 #0b2354,1.5px 1.5px 0 #0b2354,0 2px 0 #0b2354,0 -2px 0 #0b2354,2px 0 0 #0b2354,-2px 0 0 #0b2354;border-radius:22px;pointer-events:none;white-space:nowrap}
 button,input{font:600 15px Rubik}input{color:inherit;border:0;padding:13px 16px;border-radius:15px;background:#fff;width:100%;user-select:text;-webkit-user-select:text}
 .row{display:flex;align-items:center;gap:10px}.sp{flex:1;min-width:0}
 .atas{position:fixed;z-index:2;top:12px;padding:4px}
@@ -465,13 +465,18 @@ return {g:avatar,limbs:[leftArm,rightArm,leftLeg,rightLeg],pakai,flap,efek,badan
 
 function gerak(a,st,o,t){const [LA,RA,LL,RL]=a.limbs,B=a.badan,fa=LA.userData.forearm,fb=RA.userData.forearm,ka=LL.userData.shin,kb=RL.userData.shin;
  for(const j of [LA,RA,LL,RL,ka,kb,B])j.rotation.set(0,0,0);fa.rotation.set(.32,0,0);fb.rotation.set(.32,0,0);B.position.y=0;
- if(st=='jalan'||st=='lari'){const lari=st=='lari',hd=!!o.aj,p=t*(lari?12:8),w=Math.sin(p),A1=hd?(lari?1:.6):(lari?.5:.38);LL.rotation.x=w*A1;RL.rotation.x=-w*A1;LA.rotation.x=-w*A1*(hd?1:.6);RA.rotation.x=w*A1*(hd?1:.6);if(!hd){fa.rotation.x=fb.rotation.x=0}
+ if(o.ap&&(st=='jalan'||st=='lari'||st=='diam')){const lr=st=='lari',p=t*(lr?9:6),s=Math.sin(p),bad=Math.max(0,-s),good=Math.max(0,s);
+  if(st=='diam'){const g=Math.pow(Math.max(0,Math.sin(t*.8-1)),10);B.position.y=Math.sin(t*2)*.012;B.rotation.z=.09+Math.sin(t*1.3)*.015+g*.04;B.rotation.x=.06+g*.05;LL.rotation.z=-.04;RL.rotation.set(.38-g*.25,0,.06);kb.rotation.x=-.5-g*.3;LA.rotation.z=-.16;RA.rotation.set(-.3,0,-.08);fb.rotation.x=.7;fa.rotation.x=.25}
+  else{LL.rotation.x=s*(lr?.85:.6);ka.rotation.x=-Math.max(0,Math.cos(p))*(lr?.9:.5);RL.rotation.x=-s*(lr?.3:.2)+.12;kb.rotation.x=-.28-bad*.25;B.position.y=good*.07;B.rotation.z=.1+s*.07;B.rotation.x=lr?.16:.1;B.rotation.y=s*.06;LA.rotation.x=-s*(lr?.7:.4);LA.rotation.z=-.08;fa.rotation.x=lr?1.1:.3;RA.rotation.set(-.3,0,-.1);fb.rotation.x=.7}}
+ else if(st=='jalan'||st=='lari'){const lari=st=='lari',hd=!!o.aj,p=t*(lari?12:8),w=Math.sin(p),A1=hd?(lari?1:.6):(lari?.5:.38);LL.rotation.x=w*A1;RL.rotation.x=-w*A1;LA.rotation.x=-w*A1*(hd?1:.6);RA.rotation.x=w*A1*(hd?1:.6);if(!hd){fa.rotation.x=fb.rotation.x=0}
   if(hd){ka.rotation.x=-Math.max(0,Math.cos(p))*(lari?1.5:.9);kb.rotation.x=-Math.max(0,-Math.cos(p))*(lari?1.5:.9);fa.rotation.x=(lari?1.3:.35)+Math.max(0,-w)*.4;fb.rotation.x=(lari?1.3:.35)+Math.max(0,w)*.4;B.position.y=Math.abs(Math.cos(p))*.08;B.rotation.y=w*.09;B.rotation.x=lari?-.18:-.04}}
  else if(st=='lompat'){LA.rotation.x=RA.rotation.x=2.4;if(o.aj){LL.rotation.x=.7;ka.rotation.x=-1.1;RL.rotation.x=.15;kb.rotation.x=-.5}else{LL.rotation.x=.12;RL.rotation.x=-.12;fa.rotation.x=fb.rotation.x=0}}
  else if(st=='duduk'){LL.rotation.x=RL.rotation.x=1.5;ka.rotation.x=kb.rotation.x=-1.5;LA.rotation.x=RA.rotation.x=.35}
  else if(st=='terbang'){B.position.y=Math.sin(t*2)*.15;B.rotation.x=.08;LA.rotation.z=-.65-Math.sin(t*2)*.1;RA.rotation.z=-LA.rotation.z;LL.rotation.x=.15;ka.rotation.x=-.3;RL.rotation.x=.75;kb.rotation.x=-1.3}
- else{B.position.y=Math.sin(t*2)*.015;if(o.ai){B.rotation.z=Math.sin(t*1.3)*.06;LA.rotation.z=-.18;LL.rotation.z=-.07;RL.rotation.z=.07;if(t%6<2.5){RA.rotation.z=2.5;fb.rotation.set(0,0,Math.sin(t*9)*.5)}else{LA.rotation.x=RA.rotation.x=Math.sin(t*1.3)*.2;fa.rotation.x=fb.rotation.x=.9}}}
- if(o.ak=='jeli'){const m=st=='jalan'||st=='lari',f=m?(st=='lari'?12:8):3,q=Math.sin(t*f*2),sq=(m?.13:.06)*q;a.jl=1;a.g.scale.set(1+sq*.7,1-sq,1+sq*.7);B.rotation.z+=Math.sin(t*f)*(m?.1:.05);for(const l of [LA,RA])l.rotation.z+=Math.sin(t*f*2+(l==LA?0:1.5))*.12;B.position.y+=Math.abs(q)*(m?.06:.02);if(st=='lompat')a.g.scale.set(.88,1.18,.88)}else if(a.jl){a.g.scale.set(1,1,1);a.jl=0}
+ else{B.position.y=Math.sin(t*2)*.015;if(o.ai&&o.ak!='jeli'){B.rotation.z=Math.sin(t*1.3)*.06;LA.rotation.z=-.18;LL.rotation.z=-.07;RL.rotation.z=.07;if(t%6<2.5){RA.rotation.z=2.5;fb.rotation.set(0,0,Math.sin(t*9)*.5)}else{LA.rotation.x=RA.rotation.x=Math.sin(t*1.3)*.2;fa.rotation.x=fb.rotation.x=.9}}}
+ if(o.ak=='jeli'){const m=st=='jalan'||st=='lari';a.jl=1;
+  if(st=='diam'&&!o.ap){const c=t%2.6,jg=Math.exp(-c*2.2)*Math.sin(c*16),q=Math.sin(t*2.4)*.05+jg*.12,w=Math.sin(t*2.4-.9)*.18;a.g.scale.set(1+q*.8,1-q,1+q*.8);B.rotation.z=Math.sin(t*1.5)*.07+jg*.1;B.position.y=Math.abs(Math.sin(t*2.4))*.03+Math.max(0,jg)*.06;LA.rotation.z=-(.15+w+jg*.25);RA.rotation.z=.15+w+jg*.25;LL.rotation.z=-.05;RL.rotation.z=.05}
+  else{const f=m?(st=='lari'?12:8):3,q=Math.sin(t*f*2),sq=(m?.13:.06)*q;a.g.scale.set(1+sq*.7,1-sq,1+sq*.7);B.rotation.z+=Math.sin(t*f)*(m?.1:.05);for(const l of [LA,RA])l.rotation.z+=Math.sin(t*f*2+(l==LA?0:1.5))*.12;B.position.y+=Math.abs(q)*(m?.06:.02);if(st=='lompat')a.g.scale.set(.88,1.18,.88)}}else if(a.jl){a.g.scale.set(1,1,1);a.jl=0}
  a.flap(t);a.efek(t)}
 // ===== Akun & data: sama persis dengan index.html (satu akun, satu avatar, satu koin) =====
 const cfg={apiKey:"AIzaSyBp4P3nv9w1xYEH_9wNPxq2E-no292ugDM",authDomain:"server-taher.firebaseapp.com",databaseURL:"https://server-taher-default-rtdb.firebaseio.com",projectId:"server-taher",appId:"1:79596136495:web:93779c3b3983376253beda"};
@@ -483,9 +488,14 @@ const user=auth.currentUser;
 if(!user){location.replace('index.html');await new Promise(()=>{})}
 const uid=user.uid,N=p=>ref(db,'nexoblox/'+p),read=async p=>(await get(N(p))).val();
 const prof=(await read('users/'+uid))||{name:'Pemain'};
+const bn0=await read('bans/'+uid).catch(()=>null);if(bn0&&+bn0.sampai>Date.now()){location.replace('index.html');await new Promise(()=>{})}
+onValue(N('bans/'+uid),s=>{const b=s.val();if(b&&+b.sampai>Date.now())location.replace('index.html')},()=>{});
+const VER=(await read('verified').catch(()=>null))||{};
+const nmx=(n,id)=>String(n).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`)+(VER[id]?'<svg viewBox="0 0 24 24" width="14" height="14" style="vertical-align:-2px;margin-left:3px;flex:none" aria-label="Terverifikasi"><path fill="#1d9bf0" d="M12 1l2.6 1.9 3.2-.1 1 3.1 2.6 1.9-1 3.1 1 3.1-2.6 1.9-1 3.1-3.2-.1L12 23l-2.6-1.9-3.2.1-1-3.1-2.6-1.9 1-3.1-1-3.1 2.6-1.9 1-3.1 3.2.1z"/><path d="M7.3 12.4l3 3 6.2-6.4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>':'');
+
 const data={coin:0,best:{},...(await read('data/'+uid))};
 data.best=data.best||{};data.mata='';if(data.baju=='nebula'&&!data.punya?.bajunebula)data.baju='';data.ai=data.aj||'';
-const SLOT=['wajah','jubah','kalung','baju','rambut','celana','sayap','mata','bingkai','aj','ai','af','ak','ah'],gaya=()=>Object.fromEntries(SLOT.map(k=>[k,data[k]||'']));
+const SLOT=['wajah','jubah','kalung','baju','rambut','celana','sayap','mata','bingkai','aj','ai','af','ak','ah','ap'],gaya=()=>Object.fromEntries(SLOT.map(k=>[k,data[k]||'']));
 const svr=+new URLSearchParams(location.search).get('s')||1,jalur=`server/fishing/${svr}`;
 const clamp=THREE.MathUtils.clamp,fmt=n=>Math.round(n).toLocaleString('id-ID');
 // ===== Data ikan & joran =====
@@ -723,7 +733,7 @@ function slot(i){if(pnl)return;if(i==0){eqp=!eqp;if(eqp)pegang=0;if(!eqp)batal()
 const lain={};let lepasF=null;
 function sambung(){onDisconnect(N(`${jalur}/${uid}`)).remove();set(N('presence/'+uid),{s:'Memancing',g:'fishing',sv:svr}).catch(()=>{});onDisconnect(N('presence/'+uid)).remove();
  lepasF=onValue(N(jalur),s=>{const v=s.val()||{};delete v[uid];for(const k in lain)if(!v[k]){scene.remove(lain[k].a.g,lain[k].k.b,lain[k].k.l);lain[k].tag.remove();delete lain[k]}
-  for(const k in v){let o=lain[k];if(!o){const tag=document.createElement('div');tag.className='tag';document.body.append(tag);o=lain[k]={a:makeAvatar(scene),tag,k:kait()};o.a.g.position.set(v[k].x,v[k].y,v[k].z)}o.a.pakai(v[k].o||{});o.tag.textContent=v[k].name||'Pemain';if((v[k].rod||0)!=o.a.tier)pasangRod(o.a,v[k].rod||0);o.d=v[k]}
+  for(const k in v){let o=lain[k];if(!o){const tag=document.createElement('div');tag.className='tag';document.body.append(tag);o=lain[k]={a:makeAvatar(scene),tag,k:kait()};o.a.g.position.set(v[k].x,v[k].y,v[k].z)}o.a.pakai(v[k].o||{});o.tag.innerHTML=nmx(v[k].name||'Pemain',k);if((v[k].rod||0)!=o.a.tier)pasangRod(o.a,v[k].rod||0);o.d=v[k]}
   $('#stat').dataset.n=Object.keys(v).length},e=>console.warn(e))}
 // ===== Kontrol =====
 const joy=$('#joy'),knob=$('#knob'),geser=e=>{const r=joy.getBoundingClientRect();let x=(e.clientX-r.x-60)/45,y=(e.clientY-r.y-60)/45,l=Math.max(1,Math.hypot(x,y));jx=x/l;jy=y/l;knob.style.transform=`translate(${jx*36}px,${jy*36}px)`};
