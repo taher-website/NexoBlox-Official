@@ -376,7 +376,7 @@ function buatFade(){const g=new THREE.Group();badan.add(g);const h1=mat(0x0b0b0e
  for(let i=0;i<11;i++){const x=-.3+i*.06;helaian(pendek,x,2.67,-.35,Math.sin(i*2)*.3,-1,-.1,i%2?h1:h2);helaian(panjang,x,2.60-i%3*.02,-.36,Math.sin(i*2)*.3,-1,-.05,i%2?h1:h2);helaian(panjang,x+.02,2.49-i%2*.04,-.365,Math.sin(i*3)*.25,-1,-.02,h1)}
  poni={pendek,panjang};return g}
 const HR=['gelombang','pompadour','afro','bob','kuncir'],hr={};
-function helai(par,rt,pts,r0,m,amp){const piv=new THREE.Group();piv.position.set(rt[0],rt[1],rt[2]);par.add(piv);
+function helaiR(par,rt,pts,r0,m,amp){const piv=new THREE.Group();piv.position.set(rt[0],rt[1],rt[2]);par.add(piv);
  const cv=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(p[0],p[1],p[2]))),N=8,Rr=5,pos=[],idx=[],n1=new THREE.Vector3();
  for(let i=0;i<=N;i++){const u=i/N,c=cv.getPoint(u),tg=cv.getTangent(u);n1.set(0,0,1).cross(tg);if(n1.lengthSq()<1e-3)n1.set(1,0,0);n1.normalize();const n2=tg.clone().cross(n1),r=r0*(1-.8*u*u);
   for(let j=0;j<Rr;j++){const a=j/Rr*6.2832,ca=Math.cos(a)*r,sa=Math.sin(a)*r;pos.push(c.x+n1.x*ca+n2.x*sa,c.y+n1.y*ca+n2.y*sa,c.z+n1.z*ca+n2.z*sa)}}
@@ -386,18 +386,18 @@ function helai(par,rt,pts,r0,m,amp){const piv=new THREE.Group();piv.position.set
 function buatRambutBaru(k){const g=new THREE.Group();g.userData.sw=[];badan.add(g);
  const hm=[0x1b120d,0x2a1a12,0x3a2417,0x120b08,0x5a3a22].map(c=>{const m=mat(c,.38);m.side=THREE.DoubleSide;return m}),pk=i=>hm[i%7==0?4:i%4],sk=(az,th)=>[Math.sin(az)*Math.sin(th)*.38,2.43+Math.cos(th)*.39,Math.cos(az)*Math.sin(th)*.38];
  for(const [t0,t1,p1] of [[0,1.07,6.2832],[1.07,1.95,3.1416]]){const c=new THREE.Mesh(new THREE.SphereGeometry(.4,28,14,0,p1,t0,t1-t0),hm[3]);c.scale.set(.94,.98,.94);c.position.set(0,2.43,.005);g.add(c)}
- if(k=='gelombang')for(let i=0;i<170;i++){const az=(i*2.399)%6.2832,th=.15+((i*.618)%1)*.95,fr=Math.cos(az)<-.5;if(fr&&th>.75&&i%3)continue;const r=sk(az,th),dx=Math.sin(az),dz=Math.cos(az),sg=Math.sign(dx)||1;let L=(1.25*(1-.35*Math.abs(dx)))+(i%5)*.07;if(fr&&Math.abs(dx)<.55)L=.2;const p=[[0,0,0]];for(let s=1;s<=6;s++){const u=s/6;p.push([dx*.16*u+Math.sin(u*10+i)*.05*u+(fr?sg*.1*u:0),-L*u,dz*.16*u+Math.cos(u*9+i*2)*.05*u])}helai(g,r,p,.034,pk(i),.03)}
+ if(k=='gelombang')for(let i=0;i<170;i++){const az=(i*2.399)%6.2832,th=.15+((i*.618)%1)*.95,fr=Math.cos(az)<-.5;if(fr&&th>.75&&i%3)continue;const r=sk(az,th),dx=Math.sin(az),dz=Math.cos(az),sg=Math.sign(dx)||1;let L=(1.25*(1-.35*Math.abs(dx)))+(i%5)*.07;if(fr&&Math.abs(dx)<.55)L=.2;const p=[[0,0,0]];for(let s=1;s<=6;s++){const u=s/6;p.push([dx*.16*u+Math.sin(u*10+i)*.05*u+(fr?sg*.1*u:0),-L*u,dz*.16*u+Math.cos(u*9+i*2)*.05*u])}helaiR(g,r,p,.034,pk(i),.03)}
  if(k=='pompadour')for(let i=0;i<150;i++){const az=(i*2.399)%6.2832,fr=Math.cos(az)<-.35,th=fr?.12+((i*.618)%1)*.95:.5+((i*.618)%1)*1.1,r=sk(az,th),dx=Math.sin(az),dz=Math.cos(az);let p;
   if(fr){const w=Math.min(1,th/.9+.25),hh=.16+.3*w;p=[[0,0,0],[dx*.03,hh*.45,-.1*w],[dx*.06,hh*.9,-.03],[dx*.08,hh*.95,.14+.12*w],[dx*.09,hh*.7,.3]]}else p=[[0,0,0],[dx*.05,-.1,dz*.05],[dx*.08,-.2,dz*.08]];
-  helai(g,r,p,fr?.04:.03,pk(i),fr?.03:.01)}
- if(k=='afro')for(let i=0;i<230;i++){const az=(i*2.399)%6.2832,th=.05+((i*.618)%1)*1.5,fr=Math.cos(az)<-.5;if(fr&&th>1)continue;const r=sk(az,th),d=new THREE.Vector3(r[0],r[1]-2.43,r[2]).normalize(),e1=new THREE.Vector3(0,1,0).cross(d).normalize(),e2=d.clone().cross(e1),p=[];for(let s=0;s<=6;s++){const u=s/6,a=u*11+i,o=.3*u,c=Math.cos(a)*.07*u,s2=Math.sin(a)*.07*u;p.push([d.x*o+e1.x*c+e2.x*s2,d.y*o+e1.y*c+e2.y*s2,d.z*o+e1.z*c+e2.z*s2])}helai(g,r,p,.05,pk(i),.012)}
+  helaiR(g,r,p,fr?.04:.03,pk(i),fr?.03:.01)}
+ if(k=='afro')for(let i=0;i<230;i++){const az=(i*2.399)%6.2832,th=.05+((i*.618)%1)*1.5,fr=Math.cos(az)<-.5;if(fr&&th>1)continue;const r=sk(az,th),d=new THREE.Vector3(r[0],r[1]-2.43,r[2]).normalize(),e1=new THREE.Vector3(0,1,0).cross(d).normalize(),e2=d.clone().cross(e1),p=[];for(let s=0;s<=6;s++){const u=s/6,a=u*11+i,o=.3*u,c=Math.cos(a)*.07*u,s2=Math.sin(a)*.07*u;p.push([d.x*o+e1.x*c+e2.x*s2,d.y*o+e1.y*c+e2.y*s2,d.z*o+e1.z*c+e2.z*s2])}helaiR(g,r,p,.05,pk(i),.012)}
  if(k=='bob')for(let i=0;i<150;i++){const az=(i*2.399)%6.2832,th=.15+((i*.618)%1)*1,fr=Math.cos(az)<-.5,r=sk(az,th),dx=Math.sin(az),dz=Math.cos(az),sg=Math.sign(dx)||1;let p;
   if(fr&&Math.abs(dx)<.55){if(th<.75)continue;p=[[0,0,0],[dx*.02,-.06,-.02],[dx*.03,-.13,-.02]]}
   else{const L=r[1]-2.02+(i%4)*.02;p=[[0,0,0],[dx*.1,-L*.4,dz*.1],[dx*.14,-L*.75,dz*.14],[dx*.08,-L,dz*.08]];if(fr)p.forEach(q=>q[0]+=sg*.04)}
-  helai(g,r,p,.036,pk(i),.025)}
+  helaiR(g,r,p,.036,pk(i),.025)}
  if(k=='kuncir'){const T=[0,2.63,.43];
-  for(let i=0;i<140;i++){const az=(i*2.399)%6.2832,th=.1+((i*.618)%1)*1,fr=Math.cos(az)<-.5;if(fr&&th>.8&&i%2)continue;const r=sk(az,th),q=[T[0]-r[0],T[1]-r[1],T[2]-r[2]];helai(g,r,[[0,0,0],[q[0]*.3,q[1]*.3+.14,q[2]*.3],[q[0]*.65,q[1]*.65+.1,q[2]*.65],[q[0]*.9,q[1]*.9+.02,q[2]*.9],q],.034,pk(i),.008)}
-  for(let i=0;i<70;i++){const ox=Math.sin(i*1.9)*.07,oy=Math.cos(i*2.7)*.03;helai(g,[T[0]+ox*.4,T[1]+oy,T[2]],[[0,0,0],[ox,-.25,.1],[ox*1.3,-.55,.16],[ox*.9,-.9,.18+Math.sin(i)*.03]],.04,pk(i),.1)}
+  for(let i=0;i<140;i++){const az=(i*2.399)%6.2832,th=.1+((i*.618)%1)*1,fr=Math.cos(az)<-.5;if(fr&&th>.8&&i%2)continue;const r=sk(az,th),q=[T[0]-r[0],T[1]-r[1],T[2]-r[2]];helaiR(g,r,[[0,0,0],[q[0]*.3,q[1]*.3+.14,q[2]*.3],[q[0]*.65,q[1]*.65+.1,q[2]*.65],[q[0]*.9,q[1]*.9+.02,q[2]*.9],q],.034,pk(i),.008)}
+  for(let i=0;i<70;i++){const ox=Math.sin(i*1.9)*.07,oy=Math.cos(i*2.7)*.03;helaiR(g,[T[0]+ox*.4,T[1]+oy,T[2]],[[0,0,0],[ox,-.25,.1],[ox*1.3,-.55,.16],[ox*.9,-.9,.18+Math.sin(i)*.03]],.04,pk(i),.1)}
   const tie=new THREE.Mesh(new THREE.TorusGeometry(.075,.025,8,16),mat(0xd8332a,.5));tie.position.set(T[0],T[1]-.05,T[2]);tie.rotation.x=Math.PI/2.4;g.add(tie)}
  return g}
 function buatHeadphone(){const g=new THREE.Group();badan.add(g);const gr=mat(0x1a1c26,.35);hpM=new THREE.MeshStandardMaterial({color:0x2ee6ff,emissive:0x2ee6ff,emissiveIntensity:1.8,roughness:.3});
