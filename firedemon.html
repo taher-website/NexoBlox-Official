@@ -326,9 +326,15 @@ return {g:avatar,limbs:[leftArm,rightArm,leftLeg,rightLeg],pakai,flap,efek,badan
 
 function gerak(a,st,o,t){const [LA,RA,LL,RL]=a.limbs,B=a.badan,fa=LA.userData.forearm,fb=RA.userData.forearm,ka=LL.userData.shin,kb=RL.userData.shin;
  for(const j of [LA,RA,LL,RL,ka,kb,B])j.rotation.set(0,0,0);fa.rotation.set(.32,0,0);fb.rotation.set(.32,0,0);B.position.y=0;
- if(o.ap&&(st=='jalan'||st=='lari'||st=='diam')){const lr=st=='lari',p=t*(lr?9:6),s=Math.sin(p),bad=Math.max(0,-s),good=Math.max(0,s);
-  if(st=='diam'){const g=Math.pow(Math.max(0,Math.sin(t*.8-1)),10);B.position.y=Math.sin(t*2)*.012;B.rotation.z=.09+Math.sin(t*1.3)*.015+g*.04;B.rotation.x=.06+g*.05;LL.rotation.z=-.04;RL.rotation.set(.38-g*.25,0,.06);kb.rotation.x=-.5-g*.3;LA.rotation.z=-.16;RA.rotation.set(-.3,0,-.08);fb.rotation.x=.7;fa.rotation.x=.25}
-  else{LL.rotation.x=s*(lr?.85:.6);ka.rotation.x=-Math.max(0,Math.cos(p))*(lr?.9:.5);RL.rotation.x=-s*(lr?.3:.2)+.12;kb.rotation.x=-.28-bad*.25;B.position.y=good*.07;B.rotation.z=.1+s*.07;B.rotation.x=lr?.16:.1;B.rotation.y=s*.06;LA.rotation.x=-s*(lr?.7:.4);LA.rotation.z=-.08;fa.rotation.x=lr?1.1:.3;RA.rotation.set(-.3,0,-.1);fb.rotation.x=.7}}
+ if(o.ap&&(st=='jalan'||st=='lari'||st=='diam')){
+  if(st=='diam'){const k=Math.sin(t*38)*.012,br=Math.sin(t*1.8),bal=Math.sin(t*.9)*.05,g=Math.pow(Math.max(0,Math.sin(t*1.8-.6)),6);
+   B.position.y=Math.abs(br)*.012;B.rotation.x=.12+br*.015+g*.07;B.rotation.z=.08+bal+k;B.rotation.y=bal*.5+k;
+   LA.rotation.set(.1+k,0,-(.45-bal*4)+k*2+g*.08);RA.rotation.set(.1-k,0,.45+bal*4-k*2-g*.08);fa.rotation.x=fb.rotation.x=.95+k*(1+g*3);
+   LL.rotation.z=-.05+bal*.3;RL.rotation.set(.2,0,.06+bal*.5);kb.rotation.x=-.55}
+  else{const lr=st=='lari',f=lr?4.2:2.6,u=(t*f)%1,h=Math.sin(Math.PI*u),L=Math.exp(-u*8)*Math.cos(u*14);
+   B.position.y=h*(lr?.34:.24)-Math.max(0,L)*.05;B.rotation.x=lr?.24:.12;B.rotation.z=.1+Math.cos(Math.PI*2*u)*.07;
+   LL.rotation.x=.3*h-.1;ka.rotation.x=-h*.35-Math.max(0,L)*.5;RL.rotation.x=-.5-h*.3;kb.rotation.x=-1-h*.4;
+   LA.rotation.set(Math.sin(Math.PI*2*u)*.35,0,-(.75+h*.5+Math.sin(t*9)*(lr?.18:.08)));RA.rotation.set(-Math.sin(Math.PI*2*u)*.35,0,.75+h*.5-Math.sin(t*9+1)*(lr?.18:.08));fa.rotation.x=fb.rotation.x=.5}}
  else if(st=='jalan'||st=='lari'){const lari=st=='lari',hd=!!o.aj,p=t*(lari?12:8),w=Math.sin(p),A1=hd?(lari?1:.6):(lari?.5:.38);LL.rotation.x=w*A1;RL.rotation.x=-w*A1;LA.rotation.x=-w*A1*(hd?1:.6);RA.rotation.x=w*A1*(hd?1:.6);if(!hd){fa.rotation.x=fb.rotation.x=0}
   if(hd){ka.rotation.x=-Math.max(0,Math.cos(p))*(lari?1.5:.9);kb.rotation.x=-Math.max(0,-Math.cos(p))*(lari?1.5:.9);fa.rotation.x=(lari?1.3:.35)+Math.max(0,-w)*.4;fb.rotation.x=(lari?1.3:.35)+Math.max(0,w)*.4;B.position.y=Math.abs(Math.cos(p))*.08;B.rotation.y=w*.09;B.rotation.x=lari?-.18:-.04}}
  else if(st=='lompat'){LA.rotation.x=RA.rotation.x=2.4;if(o.aj){LL.rotation.x=.7;ka.rotation.x=-1.1;RL.rotation.x=.15;kb.rotation.x=-.5}else{LL.rotation.x=.12;RL.rotation.x=-.12;fa.rotation.x=fb.rotation.x=0}}
@@ -337,6 +343,10 @@ function gerak(a,st,o,t){const [LA,RA,LL,RL]=a.limbs,B=a.badan,fa=LA.userData.fo
  else{B.position.y=Math.sin(t*2)*.015;if(o.ai&&o.ak!='jeli'){B.rotation.z=Math.sin(t*1.3)*.06;LA.rotation.z=-.18;LL.rotation.z=-.07;RL.rotation.z=.07;if(t%6<2.5){RA.rotation.z=2.5;fb.rotation.set(0,0,Math.sin(t*9)*.5)}else{LA.rotation.x=RA.rotation.x=Math.sin(t*1.3)*.2;fa.rotation.x=fb.rotation.x=.9}}}
  if(o.ak=='jeli'){const m=st=='jalan'||st=='lari';a.jl=1;
   if(st=='diam'&&!o.ap){const c=t%2.6,jg=Math.exp(-c*2.2)*Math.sin(c*16),q=Math.sin(t*2.4)*.05+jg*.12,w=Math.sin(t*2.4-.9)*.18;a.g.scale.set(1+q*.8,1-q,1+q*.8);B.rotation.z=Math.sin(t*1.5)*.07+jg*.1;B.position.y=Math.abs(Math.sin(t*2.4))*.03+Math.max(0,jg)*.06;LA.rotation.z=-(.15+w+jg*.25);RA.rotation.z=.15+w+jg*.25;LL.rotation.z=-.05;RL.rotation.z=.05}
+  else if(m&&!o.ap){const lr=st=='lari',fs=lr?2.6:1.5,p=t*fs*Math.PI,cs=Math.cos(p),u=(t*fs)%1,h=Math.sin(Math.PI*u),L=Math.exp(-u*5)*Math.cos(u*18),A1=lr?1.15:1;
+   LL.rotation.x=cs*A1;RL.rotation.x=-cs*A1;ka.rotation.x=-(Math.max(0,-cs)*1.25+Math.max(0,cs)*Math.max(0,L)*.5);kb.rotation.x=-(Math.max(0,cs)*1.25+Math.max(0,-cs)*Math.max(0,L)*.5);
+   LA.rotation.x=-cs*.9;RA.rotation.x=cs*.9;fa.rotation.x=fb.rotation.x=.5+Math.abs(L)*.3;LA.rotation.z=-.12-Math.abs(L)*.3;RA.rotation.z=.12+Math.abs(L)*.3;
+   B.position.y=h*(lr?.3:.22);B.rotation.x=lr?.2:.08;B.rotation.z=cs*.05;const sy=1+h*.05-L*.22;a.g.scale.set(1-(sy-1)*.6,sy,1-(sy-1)*.6)}
   else{const f=m?(st=='lari'?12:8):3,q=Math.sin(t*f*2),sq=(m?.13:.06)*q;a.g.scale.set(1+sq*.7,1-sq,1+sq*.7);B.rotation.z+=Math.sin(t*f)*(m?.1:.05);for(const l of [LA,RA])l.rotation.z+=Math.sin(t*f*2+(l==LA?0:1.5))*.12;B.position.y+=Math.abs(q)*(m?.06:.02);if(st=='lompat')a.g.scale.set(.88,1.18,.88)}}else if(a.jl){a.g.scale.set(1,1,1);a.jl=0}
  a.flap(t);a.efek(t)}
 // ===== Akun & data: sama persis dengan index.html (satu akun, satu avatar, satu koin) =====
