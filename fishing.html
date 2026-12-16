@@ -80,6 +80,8 @@ addEventListener('unhandledrejection',e=>console.warn(e.reason));addEventListene
 const $=s=>document.querySelector(s);
 // ===== Avatar: disalin dari index.html =====
 // ===== 5 wajah (digambar sesuai gambar preferensi) =====
+const RBL={gelombang:'berlapis',pompadour:'tirai',afro:'spiky',bob:'wolf',kuncir:'perak'},ANI=['aj','af','ak','ap'];
+function migrasi(d){d.punya=d.punya||{};for(const a in RBL){if(d.punya['rambut'+a])d.punya['rambut'+RBL[a]]=true;if(d.rambut==a)d.rambut=RBL[a]}ANI.filter(k=>d[k]).slice(1).forEach(k=>d[k]='');return d}
 const WAJAH=['datar','senang','marah','kacamata','kaget','nangis','cium','mual','ngiler'],cacheWajah={};
 function gambarWajah(x,n){
  // koordinat mengikuti kepala pada gambar preferensi: 294 x 268
@@ -246,7 +248,7 @@ function smileCurve(parent,points,radius,material){
 roundedBlock(avatar,1.02,1.02,.48,.055,shirt,0,1.48,0);
 
 // Roblox head: rounded rectangular/cylindrical shape, not spherical.
-roundedBlock(avatar,.70,.74,.66,.19,skin,0,2.38,0);
+const kepala=roundedBlock(avatar,.70,.74,.66,.19,skin,0,2.38,0);
 
 // Classic simple Roblox face: two small black oval eyes and a curved smile.
 const faceBlack=new THREE.MeshBasicMaterial({color:0x171717});
@@ -384,31 +386,31 @@ function kunciR(par,rt,pts,r0,m,amp,nr,tp){const piv=new THREE.Group();piv.posit
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
  piv.add(new THREE.Mesh(g,m));piv.userData={ph:Math.random()*6.28,a:amp};par.userData.sw.push(piv);return piv}
 const RM=(i,s)=>{const x=Math.sin(i*127.1+s*311.7)*43758.5453;return x-Math.floor(x)};
-const DFR={c:0,w:Math.PI,out:0,up:0,dn:0,sw:0,fw:0,vol:1,r0:.06,tp:1,cu:.4,jit:.4,gr:.2,amp:.03,lx:0,gap:0};
+const DFR={c:0,w:Math.PI,out:0,up:0,dn:0,sw:0,fw:0,vol:1,r0:.1,tp:1,cu:.3,jit:.3,gr:.2,amp:.025,lx:0,gap:0,azj:.5};
 const GAYA_R={
- berlapis:[{n:60,th:[.04,.65],len:[.24,.4],out:.9,up:.25,dn:.5,vol:1.5,r0:.07,tp:.8,cu:.5,jit:.5,gr:.25},{n:80,th:[.65,1.3],len:[.34,.5],out:.7,dn:1,vol:1.2,r0:.065,cu:.4,jit:.4,gr:.3},{n:50,w:2.3,th:[1.3,1.9],len:[.3,.46],out:.5,dn:1.1,vol:.9,r0:.06,cu:.5},
-  {n:38,c:Math.PI,w:.95,th:[.2,.95],len:[.3,.46],out:.15,dn:1,sw:.6,fw:.35,vol:.3,r0:.055,tp:.9,cu:.5,jit:.3,gr:0,lx:1},{n:4,c:2.6,w:.5,th:[.02,.25],len:[.3,.45],out:.1,up:1.2,vol:1,r0:.04,tp:.7,cu:1.2,jit:.2,gr:.5}],
- tirai:[{n:70,th:[.04,.7],len:[.26,.38],out:.8,up:.15,dn:.55,vol:1.4,r0:.07,cu:.3,gr:.35},{n:44,c:Math.PI,w:.9,th:[.15,1],len:[.4,.58],out:.1,dn:.9,sw:1.3,fw:.3,vol:.35,r0:.06,tp:.8,cu:.3,jit:.15,gr:.1,gap:.12},
-  {n:32,c:1.57,w:.8,th:[.8,1.6],len:[.4,.55],out:.8,dn:1,vol:1.1,r0:.06,cu:.6,gr:.2},{n:32,c:-1.57,w:.8,th:[.8,1.6],len:[.4,.55],out:.8,dn:1,vol:1.1,r0:.06,cu:.6,gr:.2},{n:60,w:1,th:[.7,1.9],len:[.4,.58],out:.6,dn:1.1,vol:1,r0:.06,cu:.5,gr:.2}],
- spiky:[{n:70,th:[.04,.9],len:[.38,.6],out:1.1,up:.6,vol:1.3,r0:.085,tp:1.3,cu:.25,jit:.9,gr:.1},{n:60,th:[.9,1.8],len:[.38,.55],out:1,dn:.7,vol:1,r0:.08,tp:1.3,jit:.8,cu:.3},
-  {n:28,c:Math.PI,w:.9,th:[.2,.9],len:[.28,.42],out:.2,dn:1,sw:.7,fw:.4,vol:.3,r0:.06,tp:1.3,jit:.4,lx:1,gr:0}],
- wolf:[{n:80,th:[.04,.8],len:[.22,.36],out:.9,up:.4,dn:.3,vol:1.6,r0:.065,cu:.9,jit:.7,gr:.2},{n:100,th:[.8,1.75],len:[.45,.68],out:.55,dn:1.1,vol:1.2,r0:.06,cu:.8,jit:.5,gr:-.15},{n:40,w:1.2,th:[1.6,2],len:[.35,.55],out:.35,dn:1.2,vol:.8,r0:.05,cu:.6},
-  {n:34,c:Math.PI,w:1,th:[.2,.95],len:[.3,.5],out:.15,dn:1,sw:.8,fw:.3,vol:.3,r0:.05,tp:.95,cu:.8,jit:.5,lx:1,gr:0},{n:3,c:2.6,w:.5,th:[.02,.25],len:[.3,.42],out:.1,up:1.2,vol:1,r0:.04,tp:.7,cu:1.2,jit:.2,gr:.5}],
- perak:[{n:90,th:[.04,.85],len:[.28,.45],out:1,up:.3,dn:.4,vol:1.7,r0:.06,cu:.9,jit:.8,gr:.3},{n:120,th:[.8,1.8],len:[.38,.6],out:.75,dn:1,vol:1.4,r0:.055,cu:.8,jit:.6,gr:.1},
-  {n:44,c:Math.PI,w:1.05,th:[.18,1],len:[.3,.5],out:.2,dn:1,sw:.7,fw:.35,vol:.4,r0:.05,tp:1,cu:.7,jit:.5,lx:1,gr:0},{n:5,c:2.6,w:.5,th:[.02,.25],len:[.3,.45],out:.1,up:1.2,vol:1,r0:.04,tp:.7,cu:1.2,jit:.2,gr:.5}]};
+ berlapis:[{n:12,th:[.05,.45],len:[.3,.42],out:.95,up:.35,dn:.35,vol:1.5,r0:.11,tp:.9,cu:.7,jit:.5,gr:.25,azj:.8},{n:20,th:[.5,.95],len:[.32,.42],out:.85,dn:.75,vol:1.3,r0:.105,cu:.8,jit:.5,gr:.3},{n:24,th:[1,1.55],len:[.26,.36],out:.6,dn:1.1,vol:1,r0:.095,cu:.6,jit:.4,gr:-.05},
+  {n:11,c:Math.PI,w:.8,th:[.3,.8],len:[.22,.34],out:.12,dn:1,sw:.7,fw:.35,vol:.3,r0:.085,cu:.9,jit:.4,gr:0,lx:1,azj:.6},{n:10,w:1,th:[1.5,1.9],len:[.25,.33],out:.4,dn:1.2,vol:.8,r0:.085},{n:2,c:2.6,w:.4,th:[.05,.2],len:[.28,.36],up:1.3,out:.1,vol:1,r0:.05,tp:.7,cu:1.3,gr:.45}],
+ tirai:[{n:14,th:[.05,.55],len:[.28,.36],out:.9,up:.1,dn:.6,vol:1.35,r0:.115,cu:.15,jit:.15,gr:.35},{n:16,c:Math.PI,w:.85,th:[.25,.95],len:[.38,.5],out:.05,dn:.9,sw:1.5,fw:.25,vol:.3,r0:.105,cu:.15,jit:.1,gr:.15,gap:.1},
+  {n:12,c:1.57,w:.7,th:[.8,1.5],len:[.3,.4],out:.55,dn:1.1,vol:1.1,r0:.1,cu:.15,jit:.15},{n:12,c:-1.57,w:.7,th:[.8,1.5],len:[.3,.4],out:.55,dn:1.1,vol:1.1,r0:.1,cu:.15,jit:.15},{n:18,w:1,th:[.7,1.8],len:[.3,.4],out:.45,dn:1.2,vol:1,r0:.1,cu:.15,jit:.15}],
+ spiky:[{n:16,th:[.05,.6],len:[.42,.58],out:1,up:.9,vol:1.2,r0:.12,tp:1.6,cu:.15,jit:.4,gr:0},{n:22,th:[.65,1.1],len:[.4,.52],out:1.2,up:.2,dn:.2,vol:1.1,r0:.115,tp:1.6,cu:.15,jit:.4,gr:0},{n:22,th:[1.15,1.7],len:[.3,.42],out:1.1,dn:.5,vol:1,r0:.1,tp:1.6,cu:.15,jit:.35,gr:0},
+  {n:9,c:Math.PI,w:.75,th:[.3,.8],len:[.24,.34],out:.15,dn:1,sw:.9,fw:.4,vol:.25,r0:.09,tp:1.6,jit:.3,gr:0,lx:1}],
+ wolf:[{n:14,th:[.05,.6],len:[.24,.34],out:.9,up:.5,dn:.2,vol:1.6,r0:.1,cu:.8,jit:.6,gr:.15},{n:22,th:[.65,1.2],len:[.34,.44],out:.85,dn:.8,vol:1.3,r0:.1,cu:.7,jit:.5,gr:-.25},{n:26,th:[1.25,1.75],len:[.38,.5],out:.7,dn:1.1,vol:1.1,r0:.095,cu:.6,jit:.5,gr:-.3},
+  {n:12,w:1.1,th:[1.7,2],len:[.3,.42],out:.5,dn:1.2,vol:.9,r0:.085},{n:11,c:Math.PI,w:.85,th:[.3,.85],len:[.22,.34],out:.1,dn:1,sw:.8,fw:.3,vol:.3,r0:.08,cu:.9,jit:.5,lx:1,gr:0},{n:2,c:2.6,w:.4,th:[.05,.2],len:[.28,.36],up:1.3,out:.1,vol:1,r0:.05,tp:.7,cu:1.3,gr:.45}],
+ perak:[{n:20,th:[.05,.6],len:[.3,.42],out:1,up:.35,dn:.3,vol:1.8,r0:.085,cu:.9,jit:.6,gr:.2},{n:30,th:[.65,1.2],len:[.34,.46],out:.9,dn:.7,vol:1.6,r0:.085,cu:.8,jit:.5,gr:.1},{n:32,th:[1.25,1.8],len:[.32,.44],out:.75,dn:1,vol:1.3,r0:.08,cu:.7,jit:.5},
+  {n:14,c:Math.PI,w:.9,th:[.25,.85],len:[.24,.36],out:.15,dn:1,sw:.6,fw:.3,vol:.35,r0:.07,cu:.8,jit:.5,lx:1,gr:0},{n:3,c:2.6,w:.4,th:[.05,.2],len:[.28,.4],up:1.3,out:.1,vol:1,r0:.045,tp:.7,cu:1.3,gr:.45}]};
 function buatRambutBaru(k){const g=new THREE.Group();g.userData.sw=[];badan.add(g);
  const pr=k=='perak',pal=pr?[0xf4f4f8,0xdedfe7,0xc7cad6,0xffffff,0xb4b9c8]:[0x15100e,0x201815,0x0b0909,0x2d221d,0x3b2d25];
  const hm=pal.map(c=>{const m=mat(c,pr?.4:.28);m.side=THREE.DoubleSide;m.metalness=pr?.05:.2;return m}),sk=(az,th)=>[Math.sin(az)*Math.sin(th)*.38,2.43+Math.cos(th)*.39,Math.cos(az)*Math.sin(th)*.38];
- for(const [t0,t1,p1] of [[0,1.07,6.2832],[1.07,1.95,3.1416]]){const c=new THREE.Mesh(new THREE.SphereGeometry(.4,28,14,0,p1,t0,t1-t0),hm[pr?1:2]);c.scale.set(.97,1,.97);c.position.set(0,2.43,.005);g.add(c)}
+ for(const [t0,t1,p1] of [[0,1.07,6.2832],[1.07,1.95,3.1416]]){const c=new THREE.Mesh(new THREE.SphereGeometry(.4,28,14,0,p1,t0,t1-t0),hm[pr?1:2]);c.scale.set(1,1.02,1);c.position.set(0,2.43,.005);g.add(c)}
  let cnt=0;
  for(const L0 of GAYA_R[k]){const o={...DFR,...L0};for(let j=0;j<o.n;j++){const i=cnt++;
-  let az=o.c+(((j*.61803+RM(i,0)*.15)%1)-.5)*2*o.w;const th=o.th[0]+((j*.7548+RM(i,6)*.2)%1)*(o.th[1]-o.th[0]);
+  let az=o.c+(((j+.5)/o.n)-.5)*2*o.w+(RM(i,0)-.5)*o.azj*(2*o.w/o.n);const th=o.th[0]+RM(i,6)*(o.th[1]-o.th[0]);
   if(o.gap&&Math.abs(Math.sin(az))<o.gap)az=Math.PI+(j%2?1:-1)*Math.asin(Math.min(.99,o.gap*1.05));
   const r=sk(az,th),nx=r[0]/.38,ny=(r[1]-2.43)/.39,nz=r[2]/.38,nl=Math.hypot(nx,ny,nz)||1,n=[nx/nl,ny/nl,nz/nl],sx=Math.sin(az),cz=Math.cos(az),sg=sx<0?-1:1;
   let F=[sx*o.out+sg*o.sw+(RM(i,1)-.5)*o.jit,o.up-o.dn+(RM(i,2)-.5)*o.jit,cz*o.out-o.fw+(RM(i,3)-.5)*o.jit];const fl=Math.hypot(F[0],F[1],F[2])||1;F=F.map(v=>v/fl);
   const len=(o.len[0]+RM(i,4)*(o.len[1]-o.len[0]))*(o.lx?(.7+.9*Math.abs(sx)):1),cu=(RM(i,5)-.5)*2*o.cu;
   const wv=[F[1]*n[2]-F[2]*n[1],F[2]*n[0]-F[0]*n[2],F[0]*n[1]-F[1]*n[0]],wl=Math.hypot(wv[0],wv[1],wv[2])||1,pts=[];
-  for(let s=0;s<=5;s++){const u=s/5,b=o.vol*.17*u*(1-.5*u),cc=cu*len*u*u/wl;const px=n[0]*b+F[0]*len*u+wv[0]*cc,py=n[1]*b+F[1]*len*u-o.gr*len*u*u+wv[1]*cc,pz=n[2]*b+F[2]*len*u+wv[2]*cc,ym=(r[2]+pz<-.2&&Math.abs(r[0]+px)<.2)?2.52:2.08;pts.push([px,Math.max(py,ym-r[1]),pz])}
+  for(let s=0;s<=5;s++){const u=s/5,b=o.vol*.17*u*(1-.5*u),cc=cu*len*u*u/wl;const px=n[0]*b+F[0]*len*u+wv[0]*cc,py=n[1]*b+F[1]*len*u-o.gr*len*u*u+wv[1]*cc,pz=n[2]*b+F[2]*len*u+wv[2]*cc,ym=(r[2]+pz<-.2&&Math.abs(r[0]+px)<.2)?2.52:2.12;pts.push([px,Math.max(py,ym-r[1]),pz])}
   kunciR(g,[r[0]-n[0]*.03,r[1]-n[1]*.03,r[2]-n[2]*.03],pts,o.r0,hm[[0,1,2,0,1,3,4][i%7]],o.amp,n,o.tp)}}
  return g}
 function buatHeadphone(){const g=new THREE.Group();badan.add(g);const gr=mat(0x1a1c26,.35);hpM=new THREE.MeshStandardMaterial({color:0x2ee6ff,emissive:0x2ee6ff,emissiveIntensity:1.8,roughness:.3});
@@ -476,7 +478,8 @@ function pakaiBaru(o){
  const kp=o.celana=='kapten';if(kp&&!kayu)kayu=buatKayu();if(kayu)kayu.visible=kp;rightLeg.children[0].visible=!kp;rightLeg.userData.shin.visible=!kp;if(kp)pants.color.set(0x4d3624);
  const lim=o.baju=='enugzx'||o.baju=='api'||o.baju=='taher'?o.baju:'';
  for(const j of ['enugzx','api','taher']){if(j==lim&&!limObj[j])limObj[j]=j=='taher'?buatTaher():buatLimited(j);limObj[j]?.all.forEach(m=>m.visible=j==lim)}
- if(lim){const d=limObj[lim].dasar;torso.forEach(m=>m.material=d);if(lim!='taher')leftArm.children[0].material=rightArm.children[0].material=d}}
+ if(lim){const d=limObj[lim].dasar;torso.forEach(m=>m.material=d);if(lim!='taher')leftArm.children[0].material=rightArm.children[0].material=d}
+ const hl=o.wajah=='hilang';kepala.visible=!hl;if(hl){wajahAsli.forEach(m=>m.visible=false);wajahBaru.visible=false;rambut.visible=false;if(fade)fade.visible=false;for(const k of HR)if(hr[k])hr[k].visible=false;if(hpn)hpn.visible=false}}
 const navyBadan=mat(0x0e2670,.85);
 pakai({});
 const efek=t=>{for(const k of HR){const g=hr[k];if(g&&g.visible)for(const s of g.userData.sw){const u=s.userData;s.rotation.x=Math.sin(t*1.7+u.ph)*u.a;s.rotation.z=Math.sin(t*1.3+u.ph*1.7)*u.a*1.2}}if(hpM&&hpn.visible)hpM.emissiveIntensity=1.5+Math.sin(t*4)*.6;if(limObj.taher&&limObj.taher.all[0].visible)taherTik(performance.now());kedip.forEach((m,i)=>m.emissiveIntensity=.5+Math.sin(t*8+i*2.3)*.2);neon.emissive.setHSL(.68+Math.sin(t)*.14,1,.45);partikel.forEach((m,i)=>m.position.set(Math.cos(t*1.5+i)*.8,.9+(i/18+t*.25)%1*1.5,Math.sin(t*1.5+i)*.55));mata.forEach(m=>m.rotation.z=t*2)};
@@ -526,8 +529,6 @@ const nmx=(n,id)=>String(n).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`)+(VER[
 
 const data={coin:0,best:{},...(await read('data/'+uid))};
 data.best=data.best||{};data.mata='';if(data.baju=='nebula'&&!data.punya?.bajunebula)data.baju='';migrasi(data);data.ai=data.aj||'';
-const RBL={gelombang:'berlapis',pompadour:'tirai',afro:'spiky',bob:'wolf',kuncir:'perak'},ANI=['aj','af','ak','ap'];
-function migrasi(d){d.punya=d.punya||{};for(const a in RBL){if(d.punya['rambut'+a])d.punya['rambut'+RBL[a]]=true;if(d.rambut==a)d.rambut=RBL[a]}ANI.filter(k=>d[k]).slice(1).forEach(k=>d[k]='');return d}
 const SLOT=['wajah','jubah','kalung','baju','rambut','celana','sayap','mata','bingkai','aj','ai','af','ak','ah','ap'],gaya=()=>Object.fromEntries(SLOT.map(k=>[k,data[k]||'']));
 const svr=+new URLSearchParams(location.search).get('s')||1,jalur=`server/fishing/${svr}`;
 const clamp=THREE.MathUtils.clamp,fmt=n=>Math.round(n).toLocaleString('id-ID');
