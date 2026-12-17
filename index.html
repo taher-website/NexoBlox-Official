@@ -83,6 +83,8 @@ const $=s=>document.querySelector(s),all=s=>document.querySelectorAll(s);
 const bebasLanskap=()=>{try{screen.orientation?.unlock?.()}catch(e){}if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{})};bebasLanskap();addEventListener('pageshow',bebasLanskap);
 // ===== 5 wajah (digambar sesuai gambar preferensi) =====
 // ===== EVENT NATAL: konfigurasi + pustaka hiasan (semua bertekstur) =====
+function bukaGame(u){const f=document.createElement('iframe');f.id='gameFrame';f.src=u;f.allow='fullscreen; autoplay';f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:99999;background:#000';document.body.append(f)}
+addEventListener('message',e=>{if(e.data&&e.data.keluarGame){document.exitFullscreen?.().catch(()=>{});screen.orientation?.unlock?.();location.reload()}});
 const NATAL_MULAI=new Date('2026-12-01T00:00:00+07:00').getTime(),NATAL_AKHIR=new Date('2027-01-11T00:00:00+07:00').getTime(),NATAL_TUTUP=new Date('2027-01-18T00:00:00+07:00').getTime();
 const NATAL_COBA=/[?&]natal=1/.test(location.search);
 const NATAL=NATAL_COBA||(Date.now()>=NATAL_MULAI&&Date.now()<NATAL_AKHIR);
@@ -867,7 +869,7 @@ async function profilTeman(id){try{
  $('#info').innerHTML=`<div class="profil"><img class="badan" src="${gb}" alt=""><div><h2>${nmx(u.name,id)}</h2><div>@${esc(u.username)}</div></div><div style="font-weight:600;color:${pr?'#0a9d4a':'#7a89a8'}">● ${esc(pr?.s||'Offline')}</div><div class="row" style="width:100%">${gm?`<button class="b sp" data-gabung="${gm.id}:${+pr.sv||1}">${ic('right-to-bracket')} Bergabung</button>`:''}<button class="${gm?'g':'b'} sp" data-dm="${id}">${ic('comment')} Chat</button></div></div>`;
  $('#sheet').classList.add('buka')}catch(e){gagal(e)}}
 async function gabungTeman(v){const [g,sv]=v.split(':'),gm=games.find(x=>x.id==g);if(!gm)return;
- if(gm.url){await save();location.href=gm.url+'?s='+sv;return}
+ if(gm.url){document.documentElement.requestFullscreen?.().then(()=>screen.orientation.lock('landscape')).catch(()=>{});await save();bukaGame(gm.url+'?s='+sv);return}
  document.documentElement.requestFullscreen?.().then(()=>screen.orientation.lock('landscape')).catch(()=>{});svr=+sv||1;play(g)}
 const pasang=(a,b)=>[a,b].sort().join('_');
 const tampilDM=l=>{const el=$('#dmIsi');el.replaceChildren(...l.map(m=>{const d=document.createElement('div');d.className='gel '+(m.u==me.uid?'aku':'dia');d.textContent=m.t;return d}));el.scrollTop=el.scrollHeight};
