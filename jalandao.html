@@ -797,7 +797,7 @@ function buatFax(skin){const c=skin=='fx1'?0x44d8ff:skin=='fx2'?0xff3a2a:0xffd24
 // ===== Entitas =====
 const ents=[];let me=null;
 const hadap=(dx,dz)=>Math.atan2(-dx,-dz);
-function entitas(o){const a=makeAvatar();a.pakai(o.gaya||{});jubah(a,o.el);if(o.skala)a.g.scale.setScalar(o.skala);scene.add(a.g);
+function entitas(o){const a=makeAvatar(scene);a.pakai(o.gaya||{});jubah(a,o.el);if(o.skala)a.g.scale.setScalar(o.skala);scene.add(a.g);
  const tag=document.createElement('div');tag.className='tag';tag.innerHTML='<span></span><span class="hpb"><i></i></span>';document.body.append(tag);tag.firstChild.innerHTML=o.tagHtml||nmx(o.nama,o.id);if(o.lokal)tag.style.display='none';
  const e={id:o.id,nama:o.nama,el:o.el,a,hp:o.hp,hpMax:o.hp,qi:100,dao:0,pos:a.g.position,vy:0,yaw:0,vel:new THREE.Vector3(),cd:{atk:0,skill:0,dash:0},st:{bakar:0,lambat:0,beku:0,pingsan:0},inv:0,mati:false,tMati:0,lokal:!!o.lokal,sim:!!o.sim,tim:o.tim,ai:o.ai||null,dmgMul:o.dmg||1,spd:o.spd||7,tag,cast:0,flash:0,faxT:0,fax:null,anim:'diam',dash:0,gaya:o.gaya||{},target:new THREE.Vector3(),bakarO:null,skala:o.skala||1,aura:null,pedang:null,kill:0,dc:0};
  e.aura=buatAuraKaki(o.aura||'aura0',o.el);a.g.add(e.aura);e.pedang=new THREE.Group();[0,1,2].forEach(i=>{const p=buatPedang(o.sw||'sw0');p.userData.i=i;e.pedang.add(p)});a.g.add(e.pedang);
